@@ -20,8 +20,11 @@ life_rpg/
 ├── sw.js                ← Service Worker（目前 cache: 'life-rpg-v15'）
 ├── manifest.json        ← PWA manifest
 ├── icon.svg             ← App 圖示
+├── matrix.html          ← 艾森豪任務矩陣（獨立頁，與 Life RPG 資料不合併）
 └── CLAUDE.md            ← 本文件
 ```
+
+**matrix.html**（2026-11-24 起）：Google 登入，共用 Firebase 專案 `life-rpg-ypc`，資料存 Firestore `matrix/{uid}`（`tasks/`、`notes/` 子集合；心得分開存，方便之後只分享部分）。Q1–Q3 未完成最多 3 項、Q4 不限；有完成紀錄＋心得。長期習慣不放矩陣，放 Life RPG 打卡。規則需允許 `matrix/{uid}/**` 本人讀寫。
 
 所有資料存在瀏覽器 `localStorage`（key: `life_rpg_yu3`）。  
 通知偏好設定存在 `localStorage`（key: `life_rpg_notif`）。

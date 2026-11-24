@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d2321">
+<title>艾森豪任務矩陣</title>
+<link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{
+  --bg:#f3f4f2; --panel:#ffffff; --fg:#1d2321; --muted:#68716d; --line:#dde1dd;
+  --do:#c8432f; --do-soft:#fbe9e5;
+  --plan:#2f6bb0; --plan-soft:#e6eef8;
+  --dele:#b07a12; --dele-soft:#f8efd9;
+  --drop:#7a827e; --drop-soft:#eceeec;
+  --ok:#2f8a5b; --focus:#2f6bb0;
+  --f-display:"Space Grotesk","Noto Sans TC",system-ui,sans-serif;
+  --f-body:"Noto Sans TC",system-ui,-apple-system,"PingFang TC",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#151917; --panel:#1e2321; --fg:#e7ebe8; --muted:#9aa39f; --line:#2f3633;
+  --do:#ef7a66; --do-soft:#3a2420; --plan:#78a8e3; --plan-soft:#1f2c3b;
+  --dele:#e0b04f; --dele-soft:#352c19; --drop:#a3aba7; --drop-soft:#272c2a; --ok:#5cc28d; --focus:#78a8e3; color-scheme:dark}}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding-block:max(24px,env(safe-area-inset-top)) 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{font-family:var(--f-display);font-size:26px;margin:0;letter-spacing:.01em}
+.sub{color:var(--muted);font-size:13px;margin:2px 0 0}
+.sub a{color:var(--muted)}
+.tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer}
+.status{font-size:12px;color:var(--muted)}
+.status.err{color:var(--do)}
+.acct{display:flex;align-items:center;gap:6px;font:inherit;font-size:12px;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:999px;padding:2px 10px 2px 2px;cursor:pointer}
+.acct img{width:20px;height:20px;border-radius:50%}
+
+/* login */
+.login{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.login p{color:var(--muted);margin:0;max-width:26em}
+.gbtn{font:inherit;font-size:15px;font-weight:500;color:var(--panel);background:var(--fg);border:none;border-radius:8px;padding:10px 22px;cursor:pointer}
+
+.board-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 16px}
+.stats{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.stats b{font-family:var(--f-display);font-size:18px;color:var(--fg);font-variant-numeric:tabular-nums;margin-right:3px}
+.stats .bad b{color:var(--do)}
+.stats .good b{color:var(--ok)}
+
+.matrix{display:grid;grid-template-columns:28px 1fr 1fr;grid-template-rows:auto 1fr 1fr;gap:10px}
+.axis{font-family:var(--f-display);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px}
+.axis b{color:var(--fg);font-family:var(--f-body);letter-spacing:.04em}
+.axis.v{writing-mode:vertical-rl}
+
+.q{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;
+  display:flex;flex-direction:column;min-width:0;min-height:240px;transition:background .15s}
+.q.over{background:var(--soft)}
+[data-q="do"]{--c:var(--do);--soft:var(--do-soft)}
+[data-q="plan"]{--c:var(--plan);--soft:var(--plan-soft)}
+[data-q="dele"]{--c:var(--dele);--soft:var(--dele-soft)}
+[data-q="drop"]{--c:var(--drop);--soft:var(--drop-soft)}
+.qh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:12px 14px 6px}
+.qh h2{margin:0;font-size:17px;display:flex;align-items:baseline;gap:8px}
+.tag{font-family:var(--f-display);font-size:11px;font-weight:700;color:var(--c);background:var(--soft);padding:2px 7px;border-radius:4px;letter-spacing:.06em}
+.count{font-family:var(--f-display);font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+.count.full{color:var(--c);font-weight:700}
+.count.over{color:var(--do);font-weight:700}
+.qdesc{font-size:12px;color:var(--muted);padding:0 14px 8px}
+.qmsg{font-size:12px;color:var(--do);padding:0 14px 6px}
+.qmsg:empty{display:none}
+
+ul{list-style:none;margin:0;padding:0 8px;display:flex;flex-direction:column;gap:2px;flex:1}
+li{display:flex;align-items:center;gap:8px;padding:6px;border-radius:6px;min-width:0}
+li:hover{background:var(--soft)}
+li.dragging{opacity:.4}
+li input[type=checkbox]{width:17px;height:17px;accent-color:var(--c);flex:none;margin:0}
+.t{flex:1;min-width:0;overflow-wrap:anywhere;cursor:text}
+li.done .t{text-decoration:line-through;color:var(--muted)}
+.t[contenteditable="true"]{outline:1px solid var(--c);border-radius:4px;padding:0 3px;background:var(--panel)}
+
+.due{flex:none;font:inherit;font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted);background:transparent;
+  border:1px solid var(--line);border-radius:5px;padding:1px 6px;cursor:pointer;white-space:nowrap}
+.due.none{border-style:dashed;opacity:.6}
+.due.soon{color:var(--dele);border-color:var(--dele)}
+.due.today{color:var(--panel);background:var(--dele);border-color:var(--dele)}
+.due.late{color:var(--panel);background:var(--do);border-color:var(--do)}
+li.done .due{color:var(--muted);background:transparent;border-color:var(--line)}
+input.due-in{flex:none;font:inherit;font-size:12px;color:var(--fg);background:var(--panel);border:1px solid var(--c);border-radius:5px;padding:1px 4px;width:9.5em}
+li:not(:hover):not(:focus-within) .due.none{opacity:0}
+@media (hover:none){li .due.none{opacity:.6!important}}
+
+.act{display:flex;gap:2px;flex:none;opacity:.55}
+li:hover .act,li:focus-within .act{opacity:1}
+select.mv,button.del{font:inherit;font-size:12px;color:var(--muted);background:transparent;border:1px solid transparent;border-radius:5px;padding:2px 4px;cursor:pointer}
+select.mv:hover,button.del:hover{border-color:var(--line);color:var(--fg)}
+button.del.arm{color:var(--do);border-color:var(--do)}
+.empty{color:var(--muted);font-size:13px;padding:10px 8px}
+
+form.add{display:flex;flex-wrap:wrap;gap:6px;padding:8px 14px 12px}
+form.add input[type=text]{flex:1 1 10em;min-width:0;font:inherit;font-size:14px;color:var(--fg);background:transparent;border:none;border-bottom:1px dashed var(--line);padding:6px 2px}
+form.add input[type=date]{flex:none;font:inherit;font-size:12px;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:6px;padding:3px 6px}
+form.add input:focus{outline:none;border-bottom:1px solid var(--c)}
+form.add button{font:inherit;font-size:13px;font-weight:500;color:var(--c);background:var(--soft);border:none;border-radius:6px;padding:4px 12px;cursor:pointer}
+form.add input:disabled,form.add button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* completion log */
+.log{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--ok);border-radius:10px;margin-left:38px}
+.log>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:10px;padding:12px 14px;flex-wrap:wrap}
+.log>summary::-webkit-details-marker{display:none}
+.log>summary .arrow{display:inline-block;color:var(--muted);transition:transform .15s}
+.log[open]>summary .arrow{transform:rotate(90deg)}
+.log>summary h2{margin:0;font-size:17px}
+.log>summary .count{margin-right:auto}
+.log>summary .hint{font-size:12px;color:var(--muted)}
+.log-body{padding:0 14px 14px;display:flex;flex-direction:column;gap:14px}
+.log-filter{display:flex;gap:6px;flex-wrap:wrap}
+.log-filter button{font:inherit;font-size:12px;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:999px;padding:2px 12px;cursor:pointer}
+.log-filter button[aria-pressed="true"]{color:var(--panel);background:var(--fg);border-color:var(--fg)}
+.day h3{margin:0 0 2px;font-size:13px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums;border-bottom:1px solid var(--line);padding-bottom:4px}
+.entries{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.entry-head{display:flex;align-items:center;gap:8px;width:100%;font:inherit;text-align:left;background:transparent;border:none;color:var(--fg);padding:6px;border-radius:6px;cursor:pointer}
+.entry-head:hover{background:var(--soft)}
+.entry-title{flex:1;min-width:0;overflow-wrap:anywhere}
+.entry-time{flex:none;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.note-add{flex:none;font-size:12px;color:var(--muted);border:1px dashed var(--line);border-radius:5px;padding:0 6px}
+.note-view{margin:0 6px 6px 52px;font-size:13px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;border-left:2px solid var(--c);padding-left:8px}
+.note-edit{margin:0 6px 8px;display:flex;flex-direction:column;gap:6px}
+.note-edit textarea{font:inherit;font-size:14px;color:var(--fg);background:var(--bg);border:1px solid var(--c);border-radius:6px;padding:8px;min-height:90px;resize:vertical}
+.note-edit textarea:focus{outline:none}
+.note-edit .row{display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+.note-edit .row small{color:var(--muted);margin-right:auto;font-size:12px}
+.note-edit button{font:inherit;font-size:13px;border-radius:6px;padding:4px 12px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted)}
+.note-edit button.primary{border-color:transparent;background:var(--c);color:var(--panel);font-weight:500}
+
+.guide{font-size:13px;color:var(--muted);display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 20px;margin-left:38px}
+.guide b{color:var(--fg);font-weight:500}
+
+@media (max-width:640px){
+  .matrix{grid-template-columns:1fr;grid-template-rows:none}
+  .axis{display:none}
+  .q{min-height:0}
+  .note-view{margin-left:6px}
+  .log,.guide{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>艾森豪任務矩陣</h1>
+      <p class="sub">Q1–Q3 最多 3 項未完成，專注把手上的做完。<a href="./">回 Life RPG</a></p>
+    </div>
+    <div class="tools">
+      <label class="chk" for="hideDone" id="hideWrap" hidden><input type="checkbox" id="hideDone"> 隱藏已完成</label>
+      <span class="status" id="status">載入中…</span>
+      <button class="acct" id="acct" type="button" hidden></button>
+    </div>
+  </header>
+
+  <section class="login" id="login" hidden>
+    <p>用 Google 帳號登入，任務會存在雲端，手機和電腦同步。<br>跟 Life RPG 用同一個帳號，但資料分開存放。</p>
+    <button class="gbtn" id="loginBtn" type="button">用 Google 登入</button>
+  </section>
+
+  <div id="app" hidden style="display:contents">
+    <div class="board-head"><div class="stats" id="stats"></div></div>
+
+    <div class="matrix" id="matrix">
+      <div></div>
+      <div class="axis">緊急 <b>Urgent</b></div>
+      <div class="axis">不緊急 <b>Not urgent</b></div>
+      <div class="axis v">重要 <b>Important</b></div>
+      <section class="q" data-q="do"></section>
+      <section class="q" data-q="plan"></section>
+      <div class="axis v">不重要 <b>Not important</b></div>
+      <section class="q" data-q="dele"></section>
+      <section class="q" data-q="drop"></section>
+    </div>
+
+    <details class="log" id="log">
+      <summary><span class="arrow" aria-hidden="true">▸</span><h2>完成紀錄</h2><span class="count" id="log-count"></span><span class="hint">點項目可以寫心得（只有自己看得到）</span></summary>
+      <div class="log-body">
+        <div class="log-filter" id="log-filter" role="group" aria-label="時間範圍">
+          <button type="button" data-r="week">近 7 天</button>
+          <button type="button" data-r="month">本月</button>
+          <button type="button" data-r="all">全部</button>
+        </div>
+        <div id="log-list"></div>
+      </div>
+    </details>
+
+    <div class="guide">
+      <div><b>Q1 立即做</b>：今天就處理，盡量讓它變少。</div>
+      <div><b>Q2 排時間</b>：這週做得完的具體行動；長期習慣放 Life RPG 打卡。</div>
+      <div><b>Q3 授權／簡化</b>：交給別人、批次處理或用範本解決。</div>
+      <div><b>Q4 刪除</b>：不做也不會怎樣，直接放掉。</div>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js" integrity="sha384-sEVIly94UBRLKWdkYoPpSG7GD/e79YHMrxVyZaOk712Ga7+EAw6w1EFi+xBzBdd+" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js" integrity="sha384-EkqK+ezBWJuvO3hfrSx2iVqr3YQbhmnzn8kPhOpBZ+0GMVU5oGSgptwIu8D84HjE" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js" integrity="sha384-M481iNZJtbpypKgvlvZ+78Giq0BsewFLk5r2k+MOcGXlwKCc27DQRZ+WCV/zpmpC" crossorigin="anonymous"></script>
+<script>
+/* ===== Eisenhower matrix (standalone, Firebase project shared with Life RPG) =====
+   Firestore layout:
+     matrix/{uid}                 {nick, joined}
+     matrix/{uid}/tasks/{taskId}  {title, q, done, created, doneAt?, due?}
+     matrix/{uid}/notes/{taskId}  {text, shared:false, updatedAt}   ← kept separate so notes can stay private
+*/
+const Q = {
+  do:   {tag:"Q1", name:"立即做",     desc:"重要 × 緊急", ph:"今天一定要完成的事…"},
+  plan: {tag:"Q2", name:"排時間",     desc:"重要 × 不緊急", ph:"這週要推進的具體行動…"},
+  dele: {tag:"Q3", name:"授權／簡化", desc:"不重要 × 緊急", ph:"可以交給別人或批次處理的事…"},
+  drop: {tag:"Q4", name:"刪除",       desc:"不重要 × 不緊急", ph:"想放掉的事…"},
+};
+const ORDER = ["do","plan","dele","drop"];
+const LIMIT = 3;
+const LIMITED = {do:true, plan:true, dele:true};   // Q4 unlimited
+const $ = s => document.querySelector(s);
+const statusEl = $("#status");
+
+let auth=null, fs=null, me=null;
+let tasks={}, notes={};
+let unsub=[];
+let hideDone=false, logRange="week", noteOpen=null;
+
+function setStatus(t,err){ statusEl.textContent=t; statusEl.classList.toggle("err",!!err); }
+try{ hideDone = localStorage.getItem("mx-hideDone")==="1"; }catch(e){}
+try{ logRange = localStorage.getItem("mx-logRange") || "week"; }catch(e){}
+try{ if(localStorage.getItem("mx-logOpen")==="1") $("#log").open = true; }catch(e){}
+$("#hideDone").checked = hideDone;
+$("#hideDone").addEventListener("change", e=>{ hideDone=e.target.checked; try{localStorage.setItem("mx-hideDone",hideDone?"1":"0");}catch(e){} renderBoard(); });
+$("#log").addEventListener("toggle", ()=>{ try{ localStorage.setItem("mx-logOpen", $("#log").open?"1":"0"); }catch(e){} });
+$("#log-filter").addEventListener("click", e=>{
+  const b=e.target.closest("button[data-r]"); if(!b) return;
+  logRange=b.dataset.r; try{ localStorage.setItem("mx-logRange", logRange); }catch(e){}
+  renderLog();
+});
+
+/* ---------- limits ---------- */
+function openIn(k){ return Object.values(tasks).filter(t=>t.q===k&&!t.done).length; }
+function isFull(k){ return !!LIMITED[k] && openIn(k)>=LIMIT; }
+const msgTimers={};
+function flash(k,text){
+  const el=document.getElementById("m-"+k); if(!el) return;
+  el.textContent=text; clearTimeout(msgTimers[k]);
+  msgTimers[k]=setTimeout(()=>{ el.textContent=""; },3500);
+}
+
+/* ---------- dates ---------- */
+function ymd(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function daysUntil(s){ const [y,m,d]=s.split("-").map(Number); const t=new Date(); t.setHours(0,0,0,0); return Math.round((new Date(y,m-1,d)-t)/864e5); }
+function dueInfo(s){
+  if(!s) return {cls:"none", label:"＋日期"};
+  const n=daysUntil(s), [,m,d]=s.split("-").map(Number), md=`${m}/${d}`;
+  if(n<0) return {cls:"late", label:`逾期 ${md}`};
+  if(n===0) return {cls:"today", label:"今天"};
+  if(n===1) return {cls:"soon", label:"明天"};
+  if(n<=3) return {cls:"soon", label:md};
+  return {cls:"", label:md};
+}
+function isLate(t){ return t.due && !t.done && daysUntil(t.due)<0; }
+
+/* ---------- quadrant shells ---------- */
+for(const k of ORDER){
+  const sec=document.querySelector(`.q[data-q="${k}"]`);
+  sec.innerHTML=`
+    <div class="qh"><h2><span class="tag">${Q[k].tag}</span>${Q[k].name}</h2><span class="count" id="c-${k}"></span></div>
+    <div class="qdesc">${Q[k].desc}${LIMITED[k]?` · 最多 ${LIMIT} 項`:""}</div>
+    <div class="qmsg" id="m-${k}" role="status"></div>
+    <ul id="l-${k}"></ul>
+    <form class="add" data-q="${k}">
+      <input type="text" id="in-${k}" placeholder="${Q[k].ph}" aria-label="新增到 ${Q[k].name}" autocomplete="off">
+      <input type="date" id="due-${k}" aria-label="截止日期（可不填）">
+      <button type="submit">新增</button>
+    </form>`;
+  sec.addEventListener("dragover", e=>{ e.preventDefault(); sec.classList.add("over"); });
+  sec.addEventListener("dragleave", e=>{ if(!sec.contains(e.relatedTarget)) sec.classList.remove("over"); });
+  sec.addEventListener("drop", e=>{
+    e.preventDefault(); sec.classList.remove("over");
+    const id=e.dataTransfer.getData("text/plain"); const t=tasks[id];
+    if(!t || t.q===k) return;
+    if(!t.done && isFull(k)){ flash(k,`已經有 ${LIMIT} 項，先完成或移走一項再放進來`); return; }
+    save(id,{...t,q:k});
+  });
+}
+document.querySelectorAll("form.add").forEach(f=>f.addEventListener("submit", e=>{
+  e.preventDefault();
+  const inp=f.querySelector("input[type=text]"), di=f.querySelector("input[type=date]");
+  const title=inp.value.trim(); if(!title || !me) return;
+  if(isFull(f.dataset.q)){ flash(f.dataset.q,`已經有 ${LIMIT} 項，先完成或移走一項`); return; }
+  const id="t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const obj={title, q:f.dataset.q, done:false, created:Date.now()};
+  if(di.value) obj.due=di.value;
+  save(id,obj); inp.value=""; di.value="";
+}));
+
+/* ---------- render ---------- */
+function renderStats(){
+  const all=Object.values(tasks), wk=Date.now()-7*864e5;
+  const s={open:all.filter(t=>!t.done).length, q1:all.filter(t=>t.q==="do"&&!t.done).length,
+           late:all.filter(isLate).length, week:all.filter(t=>t.done&&t.doneAt&&t.doneAt>=wk).length};
+  const st=$("#stats"); st.textContent="";
+  const item=(v,l,cls)=>{ const d=document.createElement("span"); if(cls) d.className=cls; const b=document.createElement("b"); b.textContent=v; d.append(b,l); st.append(d); };
+  item(s.open,"項待辦"); item(s.q1,"項在 Q1"); item(s.late,"項逾期",s.late?"bad":""); item(s.week,"項近 7 天完成",s.week?"good":"");
+}
+function renderBoard(){
+  renderStats();
+  for(const k of ORDER){
+    const all=Object.entries(tasks).filter(([,t])=>t.q===k).sort((a,b)=>
+      (a[1].done-b[1].done) || ((a[1].due||"9999")<(b[1].due||"9999")?-1:(a[1].due||"9999")>(b[1].due||"9999")?1:0) || (a[1].created-b[1].created));
+    const open=all.filter(([,t])=>!t.done).length, lim=!!LIMITED[k];
+    const cEl=$("#c-"+k);
+    cEl.textContent = lim ? `${open} / ${LIMIT}` : `${open} 待辦`;
+    cEl.className = "count"+(lim&&open>LIMIT?" over":lim&&open===LIMIT?" full":"");
+    const inp=$("#in-"+k), di=$("#due-"+k), btn=document.querySelector(`form.add[data-q="${k}"] button`);
+    const full=lim&&open>=LIMIT;
+    inp.disabled=di.disabled=btn.disabled=full;
+    inp.placeholder = full ? `已滿 ${LIMIT} 項，先完成或移走一項` : Q[k].ph;
+    const list = hideDone ? all.filter(([,t])=>!t.done) : all;
+    const ul=$("#l-"+k); ul.textContent="";
+    if(!list.length){
+      const li=document.createElement("li"); li.className="empty";
+      li.textContent = all.length ? "都完成了。" : "還沒有項目，從下方新增。";
+      ul.append(li); continue;
+    }
+    for(const [id,t] of list) ul.append(row(id,t));
+  }
+  renderLog();
+}
+function row(id,t){
+  const li=document.createElement("li"); if(t.done) li.classList.add("done");
+  const cb=document.createElement("input"); cb.type="checkbox"; cb.id="cb-"+id; cb.checked=!!t.done;
+  cb.setAttribute("aria-label","完成："+t.title);
+  cb.addEventListener("change",()=>{
+    if(!cb.checked && isFull(t.q)){ cb.checked=true; flash(t.q,`已經有 ${LIMIT} 項未完成，不能再取消完成`); return; }
+    const o={...t,done:cb.checked}; if(cb.checked) o.doneAt=Date.now(); else delete o.doneAt; save(id,o);
+  });
+  const span=document.createElement("span"); span.className="t"; span.textContent=t.title;
+
+  const di=dueInfo(t.due);
+  const due=document.createElement("button"); due.type="button"; due.className="due "+di.cls; due.textContent=di.label;
+  due.setAttribute("aria-label","截止日期："+(t.due||"未設定"));
+  due.addEventListener("click",()=>{
+    const inp=document.createElement("input"); inp.type="date"; inp.className="due-in"; inp.id="din-"+id; inp.value=t.due||"";
+    due.replaceWith(inp); inp.focus(); try{ inp.showPicker(); }catch(e){}
+    let doneEdit=false;
+    const finish=()=>{ if(doneEdit) return; doneEdit=true; const v=inp.value; if(v!==(t.due||"")){ const o={...t}; if(v) o.due=v; else delete o.due; save(id,o);} else renderBoard(); };
+    inp.addEventListener("change",finish); inp.addEventListener("blur",finish);
+    inp.addEventListener("keydown",e=>{ if(e.key==="Escape"){ doneEdit=true; renderBoard(); } });
+  });
+  li.append(cb,span,due);
+
+  li.draggable=true;
+  li.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain",id); li.classList.add("dragging");});
+  li.addEventListener("dragend",()=>li.classList.remove("dragging"));
+  span.addEventListener("click",()=>{
+    if(span.isContentEditable) return;
+    span.contentEditable="true"; li.draggable=false; span.focus();
+    document.getSelection().selectAllChildren(span); document.getSelection().collapseToEnd();
+  });
+  span.addEventListener("blur",()=>{ if(!span.isContentEditable) return; span.contentEditable="false"; li.draggable=true;
+    const v=span.textContent.trim(); if(v && v!==t.title) save(id,{...t,title:v}); else renderBoard(); });
+  span.addEventListener("keydown",e=>{ if(e.key==="Enter"){e.preventDefault(); span.blur();} if(e.key==="Escape"){span.textContent=t.title; span.blur();} });
+
+  const act=document.createElement("span"); act.className="act";
+  const mv=document.createElement("select"); mv.className="mv"; mv.id="mv-"+id; mv.setAttribute("aria-label","移到其他象限");
+  mv.innerHTML=`<option value="">移到…</option>`+ORDER.filter(k=>k!==t.q).map(k=>{
+    const blocked=!t.done&&isFull(k);
+    return `<option value="${k}"${blocked?" disabled":""}>${Q[k].tag} ${Q[k].name}${blocked?"（已滿）":""}</option>`;
+  }).join("");
+  mv.addEventListener("change",()=>{ if(mv.value) save(id,{...t,q:mv.value}); });
+  const del=document.createElement("button"); del.className="del"; del.type="button"; del.textContent="刪除";
+  let timer;
+  del.addEventListener("click",()=>{
+    if(del.classList.contains("arm")){ clearTimeout(timer); remove(id); return; }
+    del.classList.add("arm"); del.textContent="確定？";
+    timer=setTimeout(()=>{del.classList.remove("arm"); del.textContent="刪除";},3000);
+  });
+  act.append(mv,del); li.append(act);
+  return li;
+}
+
+/* ---------- completion log + notes ---------- */
+const WD="日一二三四五六";
+function renderLog(){
+  const done=Object.entries(tasks).filter(([,t])=>t.done);
+  const now=new Date();
+  const start = logRange==="week" ? Date.now()-7*864e5 : logRange==="month" ? new Date(now.getFullYear(),now.getMonth(),1).getTime() : 0;
+  const list=done.filter(([,t])=>logRange==="all"||(t.doneAt&&t.doneAt>=start)).sort((a,b)=>(b[1].doneAt||0)-(a[1].doneAt||0));
+  $("#log-count").textContent=`${done.length} 項`;
+  document.querySelectorAll("#log-filter button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.r===logRange?"true":"false"));
+  const box=$("#log-list"); box.textContent="";
+  if(!list.length){
+    const p=document.createElement("p"); p.className="empty"; p.style.margin="0";
+    p.textContent = done.length ? "這段期間沒有完成的項目，換個範圍看看。" : "還沒有完成的項目，在上面打勾就會出現在這裡。";
+    box.append(p); return;
+  }
+  const groups=new Map();
+  for(const e of list){
+    const t=e[1]; let key="?", label="日期不明";
+    if(t.doneAt){ const d=new Date(t.doneAt); key=ymd(d); label=`${d.getMonth()+1}/${d.getDate()}（${WD[d.getDay()]}）`; }
+    if(!groups.has(key)) groups.set(key,{label,items:[]});
+    groups.get(key).items.push(e);
+  }
+  for(const {label,items} of groups.values()){
+    const day=document.createElement("section"); day.className="day";
+    const h=document.createElement("h3"); h.textContent=`${label} · ${items.length} 項`;
+    const wrap=document.createElement("div"); wrap.className="entries";
+    for(const [id,t] of items) wrap.append(logEntry(id,t));
+    day.append(h,wrap); box.append(day);
+  }
+}
+function logEntry(id,t){
+  const note=notes[id]?.text||"";
+  const el=document.createElement("div"); el.className="entry"; el.dataset.q=t.q;
+  const head=document.createElement("button"); head.type="button"; head.className="entry-head";
+  head.setAttribute("aria-expanded",noteOpen===id?"true":"false");
+  const tag=document.createElement("span"); tag.className="tag"; tag.textContent=Q[t.q]?.tag||"";
+  const ti=document.createElement("span"); ti.className="entry-title"; ti.textContent=t.title;
+  head.append(tag,ti);
+  if(!note && noteOpen!==id){ const a=document.createElement("span"); a.className="note-add"; a.textContent="＋心得"; head.append(a); }
+  if(t.doneAt){ const d=new Date(t.doneAt); const tm=document.createElement("span"); tm.className="entry-time";
+    tm.textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); head.append(tm); }
+  el.append(head);
+  if(noteOpen===id){
+    const ed=document.createElement("div"); ed.className="note-edit";
+    const ta=document.createElement("textarea"); ta.id="note-"+id; ta.value=note;
+    ta.placeholder="做完的心得、學到什麼、下次怎麼做更好…"; ta.setAttribute("aria-label","心得筆記："+t.title);
+    const r=document.createElement("div"); r.className="row";
+    const hint=document.createElement("small"); hint.textContent="⌘/Ctrl + Enter 儲存";
+    const cancel=document.createElement("button"); cancel.type="button"; cancel.textContent="取消";
+    const ok=document.createElement("button"); ok.type="button"; ok.className="primary"; ok.textContent="儲存";
+    const commit=()=>{ const v=ta.value.trim(); noteOpen=null; if(v!==note) saveNote(id,v); renderLog(); };
+    const close=()=>{ noteOpen=null; renderLog(); };
+    ok.addEventListener("click",commit); cancel.addEventListener("click",close);
+    ta.addEventListener("keydown",e=>{ if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault(); commit();} if(e.key==="Escape"){e.preventDefault(); close();} });
+    r.append(hint,cancel,ok); ed.append(ta,r); el.append(ed);
+    requestAnimationFrame(()=>{ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); });
+  }else if(note){
+    const nv=document.createElement("div"); nv.className="note-view"; nv.textContent=note; el.append(nv);
+  }
+  head.addEventListener("click",()=>{ noteOpen = noteOpen===id ? null : id; renderLog(); });
+  return el;
+}
+function renderAll(){ if(!noteOpen && !document.querySelector('.t[contenteditable="true"], input.due-in')) renderBoard(); }
+
+/* ---------- firestore ---------- */
+const col = name => fs.collection("matrix").doc(me.uid).collection(name);
+function fail(e){
+  console.error(e);
+  if(e && e.code==="permission-denied") setStatus("沒有權限：請確認 Firebase 規則已加上 matrix",true);
+  else setStatus("儲存失敗，請重新整理後再試",true);
+}
+function save(id,obj){
+  tasks={...tasks,[id]:obj}; renderBoard();
+  col("tasks").doc(id).set(obj).catch(fail);
+}
+function remove(id){
+  const m={...tasks}; delete m[id]; tasks=m; renderBoard();
+  col("tasks").doc(id).delete().catch(fail);
+  if(notes[id]){ const n={...notes}; delete n[id]; notes=n; col("notes").doc(id).delete().catch(fail); }
+}
+function saveNote(id,text){
+  if(text){ notes={...notes,[id]:{...(notes[id]||{}),text,shared:notes[id]?.shared||false,updatedAt:Date.now()}}; col("notes").doc(id).set(notes[id]).catch(fail); }
+  else{ const n={...notes}; delete n[id]; notes=n; col("notes").doc(id).delete().catch(fail); }
+}
+
+function showLoggedOut(){
+  unsub.forEach(f=>f()); unsub=[]; tasks={}; notes={}; me=null;
+  $("#app").hidden=true; $("#login").hidden=false; $("#acct").hidden=true; $("#hideWrap").hidden=true;
+  setStatus("尚未登入");
+}
+async function showLoggedIn(u){
+  me=u;
+  $("#login").hidden=true; $("#app").hidden=false; $("#hideWrap").hidden=false;
+  const acct=$("#acct"); acct.hidden=false; acct.textContent="";
+  if(u.photoURL){ const img=document.createElement("img"); img.src=u.photoURL; img.alt=""; img.referrerPolicy="no-referrer"; acct.append(img); }
+  acct.append(u.displayName||u.email||"已登入");
+  setStatus("同步中…");
+  renderBoard();
+  try{
+    const ref=fs.collection("matrix").doc(u.uid); const snap=await ref.get();
+    if(!snap.exists) await ref.set({nick:(u.displayName||"").split(" ")[0]||"", joined:Date.now()});
+  }catch(e){ fail(e); return; }
+  let ready=0;
+  const onReady=()=>{ if(++ready===2) setStatus("已同步到雲端"); };
+  unsub.push(col("tasks").onSnapshot(s=>{ const m={}; s.docs.forEach(d=>m[d.id]=d.data()); tasks=m; renderAll(); if(!s.metadata.fromCache) onReady(); }, fail));
+  unsub.push(col("notes").onSnapshot(s=>{ const m={}; s.docs.forEach(d=>m[d.id]=d.data()); notes=m; renderAll(); if(!s.metadata.fromCache) onReady(); }, fail));
+}
+
+try{
+  firebase.initializeApp({
+    apiKey:"AIzaSyCpdFRAgsenOHWn3nSUVvb5ocnyIJ5fXYU",
+    authDomain:"life-rpg-ypc.firebaseapp.com",
+    projectId:"life-rpg-ypc",
+    storageBucket:"life-rpg-ypc.firebasestorage.app",
+    messagingSenderId:"431543131297",
+    appId:"1:431543131297:web:be0f48ba00dd68ce7fe4e0"
+  });
+  auth=firebase.auth(); fs=firebase.firestore();
+}catch(e){ console.error(e); setStatus("雲端服務載入失敗，請重新整理",true); }
+
+$("#loginBtn").addEventListener("click", async ()=>{
+  if(!auth) return;
+  try{ await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); }
+  catch(e){ if(e.code!=="auth/popup-closed-by-user") setStatus("登入失敗："+e.message,true); }
+});
+$("#acct").addEventListener("click", async ()=>{
+  if(me && confirm(`已登入 ${me.displayName||me.email}\n\n確定要登出嗎？`)) await auth.signOut();
+});
+if(auth) auth.onAuthStateChanged(u=>{ if(u) showLoggedIn(u); else showLoggedOut(); });
+</script>
+</body>
+</html>
