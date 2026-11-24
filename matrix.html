@@ -26,6 +26,7 @@
   --dele:#e0b04f; --dele-soft:#352c19; --drop:#a3aba7; --drop-soft:#272c2a; --ok:#5cc28d; --focus:#78a8e3; color-scheme:dark}}
 
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5}
 .wrap{max-width:1100px;margin:0 auto;padding-block:max(24px,env(safe-area-inset-top)) 48px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
@@ -513,7 +514,7 @@ try{
 $("#loginBtn").addEventListener("click", async ()=>{
   if(!auth) return;
   try{ await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); }
-  catch(e){ if(e.code!=="auth/popup-closed-by-user") setStatus("登入失敗："+e.message,true); }
+  catch(e){ if(e.code!=="auth/popup-closed-by-user" && e.code!=="auth/cancelled-popup-request") setStatus("登入失敗："+e.message,true); }
 });
 $("#acct").addEventListener("click", async ()=>{
   if(me && confirm(`已登入 ${me.displayName||me.email}\n\n確定要登出嗎？`)) await auth.signOut();
