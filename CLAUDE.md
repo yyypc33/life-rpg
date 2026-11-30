@@ -332,7 +332,7 @@ XP 主要來源：**每天完成每日紀錄 +10**（僅首次儲存、非補填
 
 **在 Claude Code 中開啟專案：**
 ```bash
-cd /Users/ypc25383230/Desktop/ypc_agent/life_rpg
+cd /Users/ypc25383230/Desktop/ypc_agent/personal/life_rpg
 ```
 
 **部署（GitHub Pages）：**
@@ -346,7 +346,7 @@ cd /Users/ypc25383230/Desktop/ypc_agent/life_rpg
 - [ ] 兩個檔案都進入 commit
 - [ ] 如果改了 cache 內容 → SW 版號遞增
 - [ ] 用 Playwright `browser_snapshot` 或截圖確認視覺正確
-  - 本機開啟方式：`mcp__playwright__browser_navigate` → `file:///Users/ypc25383230/Desktop/ypc_agent/life_rpg/life_tracker.html`
+  - 本機開啟方式：`mcp__playwright__browser_navigate` → `file:///Users/ypc25383230/Desktop/ypc_agent/personal/life_rpg/life_tracker.html`
 
 **測試方法：**
 直接雙擊 `life_tracker.html` 用瀏覽器開啟即可。Safari 或 Chrome 皆可。
