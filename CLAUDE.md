@@ -27,7 +27,7 @@ life_rpg/
 
 **matrix.html**（2026-11-24 起）：Google 登入，共用 Firebase 專案 `life-rpg-ypc`，資料存 Firestore `matrix/{uid}`（`tasks/`、`notes/` 子集合；心得分開存，方便之後只分享部分）。Q1–Q3 未完成最多 3 項、Q4 不限；有完成紀錄＋心得。長期習慣不放矩陣，放 Life RPG 打卡。規則需允許 `matrix/{uid}/**` 本人讀寫。
 
-**trial.html**（2026-12-23 起）：讀得到同一個瀏覽器裡的正式資料，但所有寫入都放在 `trial:` 開頭的另一份，不連 Firebase、不註冊 Service Worker。計分、XP、資料格式和正式版相同。它是由 `life_tracker.html` 組出來的，不要直接改；來源、組裝腳本和測試在 `ypc_agent/personal/2026-12_LifeRPG試版/`（用法看那裡的 README.md）。
+**trial.html**（2026-12-23 起）：讀得到同一個瀏覽器裡的正式資料，但所有寫入都放在 `trial:` 開頭的另一份，不連 Firebase、不註冊 Service Worker。週分數、XP、資料格式和正式版相同；換日（凌晨 4 點）、成就、連勝週、低分週、本月分數、月結算的算法 2026-12-24 起不同，對照表在下面那個 README。它是由 `life_tracker.html` 組出來的，不要直接改；來源、組裝腳本和測試在 `ypc_agent/personal/2026-12_LifeRPG試版/`（用法看那裡的 README.md）。
 
 資料存在瀏覽器 `localStorage`（key: `life_rpg_yu3`）；登入 Google 後即時同步到 Firestore `users/{uid}/data/main`（專案 `life-rpg-ypc`），沒登入就只在本機。  
 通知偏好設定存在 `localStorage`（key: `life_rpg_notif`）。
