@@ -528,6 +528,25 @@ body.theme-warm #notifToggleBtn{color:#a0471c!important;background:rgba(160,71,2
 .quick-toggle{font-size:.68rem;font-weight:700;padding:3px 10px;border:1px solid rgba(99,102,241,.35);border-radius:14px;cursor:pointer;background:rgba(99,102,241,.12);color:#818cf8;transition:all .15s;flex-shrink:0}
 .quick-toggle.full{color:rgba(255,255,255,.4);background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.15)}
 .done-badge-quick{display:none;background:linear-gradient(135deg,rgba(217,119,6,.18),rgba(180,83,9,.12));border:1px solid rgba(217,119,6,.4);border-radius:12px;padding:8px 14px;margin-bottom:12px;font-size:.8rem;font-weight:700;color:#fcd34d;align-items:center;justify-content:center;gap:6px}
+/* ── 淺色主題看不到字（2026-12-23）：為深色底寫死在元素上的淺色字，在米白底換成同色系深色 ──
+   只管頁面、頂部、計分規則（米白底）；等級／說明／月報彈窗是深色底，不套。深色主題不受影響 */
+body.theme-warm :is(.hdr,.wrap,:where(#scoreRulesBox)) :is([style*=";color:rgba(255,255,255"],[style^="color:rgba(255,255,255"],[style*=" color: rgba(255, 255, 255"],[style^="color: rgba(255, 255, 255"]){color:#6b4426!important}
+body.theme-warm :is(.hdr,.wrap,:where(#scoreRulesBox)) :is([style*=";color:#e2e8f0"],[style^="color:#e2e8f0"],[style*=";color:#94a3b8"],[style^="color:#94a3b8"],[style*=";color:#d1d4de"],[style^="color:#d1d4de"]){color:#4a2c10!important}
+body.theme-warm :is(.hdr,.wrap,:where(#scoreRulesBox)) :is([style*=";color:#fbbf24"],[style^="color:#fbbf24"],[style*=";color:#fcd34d"],[style^="color:#fcd34d"],[style*=";color:#f59e0b"],[style^="color:#f59e0b"],[style*=";color:rgba(251,191,36"],[style^="color:rgba(251,191,36"]){color:#a04606!important}
+body.theme-warm :is(.hdr,.wrap,:where(#scoreRulesBox)) :is([style*=";color:#34d399"],[style^="color:#34d399"],[style*=";color:#10b981"],[style^="color:#10b981"]){color:#04704f!important}
+body.theme-warm :is(.hdr,.wrap,:where(#scoreRulesBox)) :is([style*=";color:#a5b4fc"],[style^="color:#a5b4fc"],[style*=";color:#818cf8"],[style^="color:#818cf8"],[style*=";color:#c7d2fe"],[style^="color:#c7d2fe"],[style*=";color:#6366f1"],[style^="color:#6366f1"],[style*=";color:rgba(165,180,252"],[style^="color:rgba(165,180,252"],[style*=";color:rgba(129,140,248"],[style^="color:rgba(129,140,248"]){color:#4338ca!important}
+body.theme-warm :is(.hdr,.wrap,:where(#scoreRulesBox)) :is([style*=";color:#f87171"],[style^="color:#f87171"],[style*=";color:#ef4444"],[style^="color:#ef4444"],[style*=";color:rgba(252,165,165"],[style^="color:rgba(252,165,165"]){color:#b91c1c!important}
+body.theme-warm :is(.hdr,.wrap,:where(#scoreRulesBox)) :is([style*=";color:#ec4899"],[style^="color:#ec4899"],[style*=";color:#f9a8d4"],[style^="color:#f9a8d4"]){color:#be185d!important}
+body.theme-warm :is(.hdr,.wrap,:where(#scoreRulesBox)) :is([style*=";color:#8b5cf6"],[style^="color:#8b5cf6"],[style*=";color:#c4b5fd"],[style^="color:#c4b5fd"]){color:#6d28d9!important}
+body.theme-warm .hdr-sub,body.theme-warm .sl{opacity:1;color:#6b4426}
+body.theme-warm .quick-toggle{color:#6b4426;border-color:rgba(160,71,28,.3)}
+body.theme-warm .done-badge{color:#04704f}
+body.theme-warm .done-badge-quick{color:#8a3f06}
+body.theme-warm #view-tasks :is(.btn-save,.btn-add-confirm,.btn-add-task){color:#fff!important}
+#lvModal,#conceptModal,#reportOverlay{color:#e2e8f0}
+/* 底部未選分頁的名稱兩種主題都看不清 */
+body.theme-warm .ni:not(.active) .ni-lbl{color:#7a5a40}
+body.theme-zen .ni:not(.active) .ni-lbl{color:rgba(255,255,255,.6)}
 </style>
 </head>
 <body>
