@@ -379,7 +379,7 @@ body.theme-zen .wk-summary{border-left-color:#8b8fa4}
 body.theme-zen .wk-day-tbl th{color:#5a5d72;border-bottom-color:rgba(90,93,114,.18)}
 body.theme-zen .wk-day-tbl td{border-bottom-color:rgba(90,93,114,.08)}
 body.theme-zen hr{border-top-color:rgba(90,93,114,.14)}
-body.theme-zen .empty{color:#3a3d50}
+body.theme-zen .empty{color:#8b8fa3}
 body.theme-zen .welcome-overlay{background:linear-gradient(160deg,#060608,#08080f)}
 body.theme-zen .welcome-box{background:rgba(255,255,255,.04);border-color:rgba(90,93,114,.18)}
 body.theme-zen .welcome-btn{background:linear-gradient(135deg,#2e3040,#1c1e28);box-shadow:0 4px 20px rgba(0,0,0,.6)}
@@ -507,6 +507,7 @@ body.theme-warm .wk-summary{border-left-color:#b85c28;color:#7a4f2f}
 body.theme-warm .wk-day-tbl th{color:#a0471c;border-bottom-color:rgba(160,71,28,.16)}
 body.theme-warm .wk-day-tbl td{color:#4a2c10;border-bottom-color:rgba(160,71,28,.08)}
 body.theme-warm .empty{color:#a0471c}
+body.theme-warm #unsettledWarn{color:#92400e!important;background:rgba(245,158,11,.14)!important}
 body.theme-warm .welcome-overlay{background:linear-gradient(160deg,#fdf8f2,#fdf1e6)}
 body.theme-warm .welcome-box{background:rgba(255,255,255,.88);border-color:rgba(160,71,28,.18)}
 body.theme-warm .welcome-title{color:#2c1a0a}
@@ -614,7 +615,7 @@ body.theme-zen .ni:not(.active) .ni-lbl{color:rgba(255,255,255,.6)}
         <div class="rleg-item"><div class="rleg-dot" style="background:rgba(148,163,184,.6)"></div><span id="prvLbl">上週</span></div>
       </div>
     </div>
-    <div id="unsettledWarn" style="display:none;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:.78rem;color:#fbbf24;cursor:pointer" onclick="go('settle')"></div>
+    <div id="unsettledWarn" style="display:none;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:.78rem;color:#fbbf24;cursor:pointer"></div>
     <div class="card">
       <div class="ctitle" data-i18n="h_dim_detail">維度明細</div>
       <div class="dim-list" id="dimList"></div>
@@ -648,7 +649,7 @@ body.theme-zen .ni:not(.active) .ni-lbl{color:rgba(255,255,255,.6)}
           <div id="editDayInfo" style="font-size:.75rem;font-weight:600;color:rgba(255,255,255,.45)">今天</div>
         </div>
       </div>
-      <div id="retroBanner" style="display:none;background:#fef3c7;border-radius:10px;padding:9px 12px;margin-bottom:14px;font-size:.8rem;color:#92400e;font-weight:600">⏪ 補救紀錄 — 計分 ×0.8 <button onclick="backToToday()" data-i18n="d_retro_btn" style="float:right;border:none;background:none;color:#4f46e5;font-weight:700;cursor:pointer;font-size:.8rem">返回今日 →</button></div>
+      <div id="retroBanner" style="display:none;background:#fef3c7;border-radius:10px;padding:9px 12px;margin-bottom:14px;font-size:.8rem;color:#92400e;font-weight:600">⏪ 補救紀錄 — 計分 ×0.8（花費照實算） <button onclick="backToToday()" data-i18n="d_retro_btn" style="float:right;border:none;background:none;color:#4f46e5;font-weight:700;cursor:pointer;font-size:.8rem">返回今日 →</button></div>
 
       <!-- 健康 -->
       <div class="fblock">
@@ -913,7 +914,7 @@ body.theme-zen .ni:not(.active) .ni-lbl{color:rgba(255,255,255,.6)}
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
         <div>
           <div data-i18n="s_notif" style="font-size:.82rem;font-weight:700;color:#c7d2fe">🔔 週日結算提醒</div>
-          <div data-i18n="s_notif_sub" style="font-size:.68rem;color:rgba(255,255,255,.4);margin-top:2px" id="notifStatusTxt">每週日提醒你完成結算</div>
+          <div data-i18n="s_notif_sub" style="font-size:.68rem;color:rgba(255,255,255,.4);margin-top:2px" id="notifStatusTxt">週日打開 App 時，提醒你完成結算</div>
         </div>
         <button id="notifToggleBtn" data-i18n="s_notif_on" onclick="toggleNotifications()" style="flex-shrink:0;padding:7px 16px;border-radius:20px;font-size:.75rem;font-weight:700;border:1.5px solid rgba(99,102,241,.3);background:rgba(99,102,241,.1);color:#818cf8;cursor:pointer;white-space:nowrap">開啟</button>
       </div>
@@ -933,12 +934,12 @@ body.theme-zen .ni:not(.active) .ni-lbl{color:rgba(255,255,255,.6)}
       <div class="card">
         <div class="ctitle" style="display:flex;align-items:center;justify-content:space-between"><div><span data-i18n="s_w_title">每週結算</span> <span class="fbadge fb-w" id="settleWkLabel">本週</span></div><div style="display:flex;gap:4px"><button id="btnSettlePrev" onclick="shiftSettleWk(-1)" style="background:none;border:1px solid rgba(99,102,241,.35);color:#818cf8;border-radius:8px;width:28px;height:28px;cursor:pointer;font-size:1rem;line-height:1">‹</button><button id="btnSettleNext" onclick="shiftSettleWk(1)" style="background:none;border:1px solid rgba(99,102,241,.35);color:#818cf8;border-radius:8px;width:28px;height:28px;cursor:pointer;font-size:1rem;line-height:1;opacity:.3">›</button></div></div>
         <div class="fblock">
-          <div class="fbtitle"><span data-i18n="s_finance_hd">💰 財務消費</span> <span data-i18n="s_finance_sub" style="font-size:.7rem;color:rgba(255,255,255,.38);font-weight:400">佔財務 5分，自動從每日記帳計算</span></div>
+          <div class="fbtitle"><span data-i18n="s_finance_hd">💰 財務消費</span> <span data-i18n="s_finance_sub" style="font-size:.7rem;color:rgba(255,255,255,.38);font-weight:400">佔財務 10分，自動從每日記帳計算</span></div>
           <div id="wFinanceSummary"></div>
         </div>
         <hr>
         <div class="fblock">
-          <div class="fbtitle"><span data-i18n="s_work_hd">💼 工作</span> <span data-i18n="s_work_sub" style="font-size:.7rem;color:rgba(255,255,255,.38);font-weight:400">佔工作 7分，自動從每日自評計算</span></div>
+          <div class="fbtitle"><span data-i18n="s_work_hd">💼 工作</span> <span data-i18n="s_work_sub" style="font-size:.7rem;color:rgba(255,255,255,.38);font-weight:400">佔工作 10分，自動從每日自評計算</span></div>
           <div id="wWorkSummary" style="margin-bottom:10px"></div>
           <div class="frow">
             <div class="flbl"><span data-i18n="s_learning">本週學到什麼新東西？</span> <span data-i18n="s_learning_bonus" style="font-size:.7rem;color:#34d399">填寫 +1 分</span></div>
@@ -975,7 +976,7 @@ body.theme-zen .ni:not(.active) .ni-lbl{color:rgba(255,255,255,.6)}
       <div id="mSettleHint" style="margin-bottom:6px"></div>
       <div class="done-badge" data-i18n="s_done_monthly" id="mDone" style="display:none">✅ 本月結算已完成</div>
       <div class="card">
-        <div class="ctitle"><span data-i18n="s_m_title">每月結算</span> <span class="fbadge fb-m" data-i18n="s_m_badge">月底</span></div>
+        <div class="ctitle" style="display:flex;align-items:center;justify-content:space-between"><div><span data-i18n="s_m_title">每月結算</span> <span class="fbadge fb-m" id="settleMkLabel">本月</span></div><div style="display:flex;gap:4px"><button id="btnSettleMPrev" onclick="shiftSettleMk(-1)" style="background:none;border:1px solid rgba(99,102,241,.35);color:#818cf8;border-radius:8px;width:28px;height:28px;cursor:pointer;font-size:1rem;line-height:1">‹</button><button id="btnSettleMNext" onclick="shiftSettleMk(1)" style="background:none;border:1px solid rgba(99,102,241,.35);color:#818cf8;border-radius:8px;width:28px;height:28px;cursor:pointer;font-size:1rem;line-height:1;opacity:.3">›</button></div></div>
         <div class="fblock">
           <div class="fbtitle"><span data-i18n="s_health_hd">🏃 健康</span> <span data-i18n="s_health_sub" style="font-size:.7rem;color:rgba(255,255,255,.38);font-weight:400">自動從每日紀錄計算</span></div>
           <div id="mHealthSummary"></div>
@@ -994,11 +995,11 @@ body.theme-zen .ni:not(.active) .ni-lbl{color:rgba(255,255,255,.6)}
           <div class="fbtitle"><span data-i18n="s_finance_m_hd">💰 財務</span> <span data-i18n="s_finance_m_sub" style="font-size:.7rem;color:rgba(255,255,255,.38);font-weight:400">佔財務 3分</span></div>
           <div class="frow">
             <div class="flbl" data-i18n="s_saving">本月有儲蓄或投資行動嗎？</div>
-            <div class="yn"><button class="ynb" data-i18n="d_yes" id="msy" onclick="setM('saving',true)">✅ 有</button><button class="ynb yn-n" data-i18n="d_no" id="msn" onclick="setM('saving',false)">❌ 沒有</button></div>
+            <div class="yn"><button class="ynb" data-i18n="d_yes" id="msy" onclick="setM('saving',true)">✅ 有</button><button class="ynb" data-i18n="d_no" id="msn" onclick="setM('saving',false)">❌ 沒有</button></div>
           </div>
           <div class="frow">
             <div class="flbl" data-i18n="s_fin_report">本月有整理財務報告嗎？</div>
-            <div class="yn"><button class="ynb" data-i18n="d_yes" id="mfry" onclick="setM('finance_report',true)">✅ 有</button><button class="ynb yn-n" data-i18n="d_no" id="mfrn" onclick="setM('finance_report',false)">❌ 沒有</button></div>
+            <div class="yn"><button class="ynb" data-i18n="d_yes" id="mfry" onclick="setM('finance_report',true)">✅ 有</button><button class="ynb" data-i18n="d_no" id="mfrn" onclick="setM('finance_report',false)">❌ 沒有</button></div>
           </div>
         </div>
         <hr>
@@ -1151,7 +1152,7 @@ body.theme-zen .ni:not(.active) .ni-lbl{color:rgba(255,255,255,.6)}
           <button class="btn-save" style="flex:1;padding:12px;background:linear-gradient(135deg,#10b981,#059669)" onclick="exportBackup()">📦 JSON 備份</button>
           <label class="btn-save" style="flex:1;padding:12px;background:linear-gradient(135deg,#f59e0b,#d97706);text-align:center;cursor:pointer;display:flex;align-items:center;justify-content:center">
             📂 匯入還原
-            <input type="file" accept=".json" style="display:none" onchange="importBackup(this)">
+            <input type="file" accept=".json" style="display:none" onchange="importBackup(event)">
           </label>
         </div>
         <div style="display:flex;gap:8px;margin-bottom:10px">
@@ -1342,11 +1343,11 @@ const STRINGS={
     t_diff:'難度（自動判斷，可手動調整）',
     t_easy:'⭐ 簡單',t_medium:'⭐⭐ 中等',t_hard:'⭐⭐⭐ 難',
     t_pts_hint:'請輸入任務名稱',t_confirm_add:'新增',
-    s_notif:'🔔 週日結算提醒',s_notif_sub:'每週日提醒你完成結算',s_notif_on:'開啟',s_notif_off:'關閉',s_notif_active:'已開啟 · 每週日提醒結算',s_notif_denied:'已被封鎖，請至瀏覽器設定開啟',s_notif_blocked:'無法開啟',s_notif_no_support:'此裝置不支援通知',
+    s_notif:'🔔 週日結算提醒',s_notif_sub:'週日打開 App 時，提醒你完成結算',s_notif_on:'開啟',s_notif_off:'關閉',s_notif_active:'已開啟 · 週日打開 App 時提醒',s_notif_denied:'已被封鎖，請至瀏覽器設定開啟',s_notif_blocked:'無法開啟',s_notif_no_support:'此裝置不支援通知',
     s_weekly_tab:'每週',s_monthly_tab:'每月',s_yearly_tab:'每年',
     s_w_title:'每週結算',s_w_badge:'週日',
-    s_finance_hd:'💰 財務消費',s_finance_sub:'佔財務 5分，自動從每日記帳計算',
-    s_work_hd:'💼 工作',s_work_sub:'佔工作 7分，自動從每日自評計算',
+    s_finance_hd:'💰 財務消費',s_finance_sub:'佔財務 10分，自動從每日記帳計算',
+    s_work_hd:'💼 工作',s_work_sub:'佔工作 10分，自動從每日自評計算',
     s_learning:'本週學到什麼新東西？',s_learning_bonus:'填寫 +1 分',s_learning_ph:'技能、知識、工具、洞察…（填寫即加分）',
     s_work_note_lbl:'本週工作心得',s_work_note_sub:'（選填）',s_work_note_ph:'這週最大的收穫或挑戰…',
     s_social_hd:'🤝 社交',s_social_sub:'1天4分，2天+8分，有心得+2，最高10分，自動計算',
@@ -1410,7 +1411,7 @@ const STRINGS={
     week_spend_no:'本週尚無每日記帳資料，請在「每日」tab 記錄花費',
     week_work_auto:'本週',week_work_days:'天自評：平均',week_work_no:'本週尚無工作自評，請在「每日」tab 填寫',
     week_social_auto:'本週社交',week_social_base:'基礎',week_social_note_bonus:' + 心得 +2',week_social_no:'本週尚無社交打卡，請在「每日」tab 填寫',
-    month_health_auto:'本月',month_health_days:'天記錄：運動',month_health_sl:'天 · 充足睡眠',month_health_food:'天 · 忌口',month_health_no:'本月尚無每日健康紀錄',
+    month_health_auto:'本月',month_health_days:'天記錄：運動',month_health_sl:' · 充足睡眠',month_health_food:' · 忌口',month_health_no:'本月尚無每日健康紀錄',
     month_work_auto:'本月',month_work_days:'天工作自評：平均',month_work_no:'本月尚無工作自評紀錄',
     month_social_auto:'本月社交',month_social_note:'（每週分別計算，有心得+2，週最高10分）',month_social_no:'本月尚無社交打卡紀錄',
     reward_good_t:'🏆 達標週',reward_good_d:'你完成了本週目標！放鬆享受吧～',
@@ -1474,11 +1475,11 @@ const STRINGS={
     t_diff:'Difficulty (auto-detected, adjustable)',
     t_easy:'⭐ Easy',t_medium:'⭐⭐ Medium',t_hard:'⭐⭐⭐ Hard',
     t_pts_hint:'Enter task name first',t_confirm_add:'Add',
-    s_notif:'🔔 Sunday Reminder',s_notif_sub:'Weekly reminder every Sunday',s_notif_on:'Enable',s_notif_off:'Disable',s_notif_active:'Enabled · Sunday weekly reminders',s_notif_denied:'Blocked — please allow in browser settings',s_notif_blocked:'Cannot enable',s_notif_no_support:'Notifications not supported on this device',
+    s_notif:'🔔 Sunday Reminder',s_notif_sub:'Reminds you when you open the app on Sunday',s_notif_on:'Enable',s_notif_off:'Disable',s_notif_active:'Enabled · when you open the app on Sunday',s_notif_denied:'Blocked — please allow in browser settings',s_notif_blocked:'Cannot enable',s_notif_no_support:'Notifications not supported on this device',
     s_weekly_tab:'Weekly',s_monthly_tab:'Monthly',s_yearly_tab:'Yearly',
     s_w_title:'Weekly Settle',s_w_badge:'Sunday',
-    s_finance_hd:'💰 Finance',s_finance_sub:'5 pts, auto from daily spending',
-    s_work_hd:'💼 Work',s_work_sub:'7 pts, auto from daily self-rating',
+    s_finance_hd:'💰 Finance',s_finance_sub:'10 pts, auto from daily spending',
+    s_work_hd:'💼 Work',s_work_sub:'10 pts, auto from daily self-rating',
     s_learning:'What did you learn this week?',s_learning_bonus:'+1 pt if filled',s_learning_ph:'Skills, knowledge, tools, insights… (fill to earn point)',
     s_work_note_lbl:'Work notes this week',s_work_note_sub:'(optional)',s_work_note_ph:'Biggest win or challenge this week…',
     s_social_hd:'🤝 Social',s_social_sub:'1d=4pts, 2d+=8pts, note+2, max 10, auto',
@@ -1542,7 +1543,7 @@ const STRINGS={
     week_spend_no:'No spending logged this week — use Daily tab to record',
     week_work_auto:'This week',week_work_days:'day(s) rated, avg',week_work_no:'No work ratings this week — use Daily tab to fill in',
     week_social_auto:'This week social',week_social_base:'Base',week_social_note_bonus:' + note +2',week_social_no:'No social logged this week — use Daily tab to fill in',
-    month_health_auto:'This month',month_health_days:'day(s) logged: Exercise',month_health_sl:'d · Sleep',month_health_food:'d · Clean eating',month_health_no:'No daily health records this month',
+    month_health_auto:'This month',month_health_days:'day(s) logged: Exercise',month_health_sl:' · Sleep',month_health_food:' · Clean eating',month_health_no:'No daily health records this month',
     month_work_auto:'This month',month_work_days:'day(s) rated, avg',month_work_no:'No work ratings this month',
     month_social_auto:'This month social',month_social_note:'(calculated per week, note+2, weekly max 10)',month_social_no:'No social logged this month',
     reward_good_t:'🏆 Target Week',reward_good_d:'You hit your weekly goal! Enjoy and relax~',
@@ -1653,9 +1654,11 @@ function db(){
   const DEF={daily:{},weekly:{},monthly:{},yearly:{},tasks:[]};
   try{return JSON.parse(localStorage.getItem(SK))||DEF;}catch{return DEF;}
 }
+let _roS=null,_roD=null;
+function dbRO(){const s=localStorage.getItem(SK);if(!_roD||s!==_roS){_roD=db();_roS=s;}return _roD;} // 只給「只讀不改」的計算用；要改資料一律用 db()
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 // 同步用：每筆資料蓋 _u（最後修改時間），刪除留墓碑 _del，合併時以新的為準
-const _SYNC_MAPS=['daily','weekly','monthly','yearly'];
+const _SYNC_MAPS=['daily','weekly','monthly','yearly'],_SYNC_BADGES=['achievements','milestones'];
 // 內容簽章：忽略 _u、key 排序（Firestore 回傳的欄位順序不固定）
 function _sig(o){return JSON.stringify(o,(k,v)=>k==='_u'?undefined:(v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v));}
 function _stamp(prev,d){
@@ -1666,6 +1669,7 @@ function _stamp(prev,d){
     Object.keys(n).forEach(key=>{if(n[key]&&typeof n[key]==='object'&&(!p[key]||_sig(p[key])!==_sig(n[key])))n[key]._u=now;});
     Object.keys(p).forEach(key=>{if(!(key in n))d._del[k+':'+key]=now;});
   });
+  _SYNC_BADGES.forEach(k=>{const p=prev[k]||{},n=d[k]||{};Object.keys(n).forEach(x=>{if(n[x]&&typeof n[x]==='object'&&_sig(p[x])!==_sig(n[x]))n[x]._u=now;});});
   const stampList=(pl,nl,pre)=>{
     const pm={};(pl||[]).forEach(x=>{if(x&&x.id)pm[x.id]=x;});
     const ids=new Set();
@@ -1709,9 +1713,15 @@ function weeksOfMonth(mkey){
 function isoWeeksInYear(y){return parseInt(wk(new Date(y,11,28)).split('-W')[1])}
 function prevWk(w){const[yr,n]=w.split('-W');const y=parseInt(yr),wn=parseInt(n);return wn===1?`${y-1}-W${String(isoWeeksInYear(y-1)).padStart(2,'0')}`:`${yr}-W${String(wn-1).padStart(2,'0')}`}
 function nextWk(w){const[yr,n]=w.split('-W');const y=parseInt(yr),wn=parseInt(n);return wn===isoWeeksInYear(y)?`${y+1}-W01`:`${yr}-W${String(wn+1).padStart(2,'0')}`}
+function nextMk(m){const[yr,mo]=m.split('-').map(Number);return mo===12?`${yr+1}-01`:`${yr}-${String(mo+1).padStart(2,'0')}`}
 function prevMk(m){const[yr,mo]=m.split('-').map(Number);return mo===1?`${yr-1}-12`:`${yr}-${String(mo-1).padStart(2,'0')}`}
-function getMk(wkey){const days=wDays(wkey);const t=new Date(days[3]);return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}`}
-function getYk(wkey){return new Date(wDays(wkey)[3]).getFullYear().toString()}
+function getMk(wkey){return wDays(wkey)[3].slice(0,7)} // 看星期四在哪個月
+// 每月預算一年存一次：那年沒設，就用之前最近一次設的
+function monthBudget(y,data=db()){
+  const Y=data.yearly||{},k=Object.keys(Y).filter(k=>k<=String(y)&&Y[k]?.monthly_budget>0).sort().pop();
+  return k?Y[k].monthly_budget:25000;
+}
+function getYk(wkey){return wDays(wkey)[3].slice(0,4)}
 function wkLabel(w){const[y,n]=w.split('-W');const days=wDays(w);const f=days[0].slice(5).replace('-','/');const l=days[6].slice(5).replace('-','/');return _lang==='en'?`${y} Week ${parseInt(n)} (${f}–${l})`:`${y}年 第${parseInt(n)}週（${f}–${l}）`;}
 
 // ════════════════════════════════
@@ -1755,14 +1765,13 @@ function classifyDiff(title){
 
 function uid(){return 't_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 
-function getPeriodKey(freq){
-  if(freq==='weekly')return wk();
-  if(freq==='monthly')return mk();
-  return yk();
+function getPeriodKey(freq,d){
+  const f=freq==='weekly'?wk:freq==='monthly'?mk:yk;
+  return d?f(d):f();
 }
 
 function getTaskBonus(wkey){
-  const data=db();
+  const data=dbRO();
   const tasks=data.tasks||[];
   const mkey=getMk(wkey),ykey=getYk(wkey);
   const bonus={health:0,finance:0,work:0,social:0,mental:0};
@@ -1777,7 +1786,7 @@ function getTaskBonus(wkey){
 }
 
 function getTotalXP(){
-  const data=db();
+  const data=dbRO();
   const taskXP=(data.tasks||[]).reduce((sum,t)=>sum+(t.xpEarned||0),0);
   const dailyXP=Object.values(data.daily||{}).reduce((sum,l)=>sum+(l.xp||0),0);
   const weeklyXP=Object.values(data.weekly||{}).reduce((sum,w)=>sum+(w.xp||0),0);
@@ -1787,7 +1796,7 @@ function getTotalXP(){
 }
 
 function cumulativeXPAt(wkey){
-  const data=db();
+  const data=dbRO();
   const lastDay=wDays(wkey)[6];
   const mkey=getMk(wkey),ykey=getYk(wkey);
   const dailyXP=Object.entries(data.daily||{}).filter(([d])=>d<=lastDay).reduce((s,[,l])=>s+(l.xp||0),0);
@@ -1796,7 +1805,7 @@ function cumulativeXPAt(wkey){
   const taskXP=(data.tasks||[]).reduce((sum,t)=>{
     const xpPer=taskXPVal(t.frequency,t.difficulty||'medium');
     const count=(t.completedPeriods||[]).filter(p=>t.frequency==='weekly'?p<=wkey:t.frequency==='monthly'?p<=mkey:p<=ykey).length;
-    return sum+count*xpPer;
+    return sum+Math.min(count*xpPer,t.xpEarned||0); // 補勾的不給 XP，最多就是真的拿到的
   },0);
   const goalXP=Object.entries(data.goals||{}).reduce((sum,[period,periods])=>
     sum+Object.entries(periods).reduce((s2,[pKey,goals])=>{
@@ -1836,9 +1845,9 @@ function showConceptModal(type){
 <div style="font-size:.88rem;font-weight:800;color:${ac.h};text-align:center;margin-bottom:14px">✅ 自訂任務是什麼？</div>
 <div style="font-size:.82rem;color:#c7d2fe;line-height:1.65;margin-bottom:12px">你計劃「<strong>定期去做</strong>」的具體行為。<br>每次完成打勾就能獲得分數。</div>
 ${row('週任務完成：簡單/中/難','10 / 20 / 35 XP',ac.a)}
-${row('月任務完成：簡單/中/難','25 / 50 / 87 XP',ac.a)}
-${row('年任務完成：簡單/中/難','75 / 150 / 262 XP',ac.a)}
-<div style="font-size:.75rem;color:#94a3b8;margin-top:8px;line-height:1.6">完成任務同時對應維度雷達圖加分（每維度上限 +1.5~0.7 分）。</div>
+${row('月任務完成：簡單/中/難','25 / 50 / 88 XP',ac.a)}
+${row('年任務完成：簡單/中/難','75 / 150 / 263 XP',ac.a)}
+<div style="font-size:.75rem;color:#94a3b8;margin-top:8px;line-height:1.6">完成任務也會加在雷達圖上：算在一項 +1.5 分，兩項各 +1，三項以上各 +0.7；每項每週最多 +3。</div>
 <hr style="border:none;border-top:1px solid rgba(255,255,255,.08);margin:14px 0">
 <div style="font-size:.78rem;font-weight:700;color:${ac.a};margin-bottom:8px">任務 vs 目標的差別</div>
 <div style="font-size:.78rem;color:#94a3b8;line-height:1.7">
@@ -1886,9 +1895,9 @@ ${r('週 / 月結算',weeklyXP+monthlyXP)}
 <hr style="border:none;border-top:1px solid rgba(255,255,255,.08);margin:12px 0">
 <div style="font-size:.76rem;font-weight:700;color:#6366f1;margin-bottom:7px">XP 獲取方式</div>
 <div style="font-size:.75rem;color:#94a3b8;line-height:1.75">
-• 每天完整填完每日紀錄 → +10 XP<br>
+• 每天第一次存檔 → +10 XP（補記的沒有）<br>
 • 任務（簡單/中等/難）<br>
-&emsp;週：10 / 20 / 35 &emsp;月：25 / 50 / 87 &emsp;年：75 / 150 / 262<br>
+&emsp;週：10 / 20 / 35 &emsp;月：25 / 50 / 88 &emsp;年：75 / 150 / 263<br>
 • 週目標達成 → +15 XP<br>
 • 月目標達成 → +50 XP<br>
 • 年目標達成 → +200 XP
@@ -1928,7 +1937,7 @@ function r(n){return Math.round(Math.max(0,Math.min(15,n))*10)/10}
 // 目標卡達成加分：單維度目標 週 +1／月 +3／年 +7；多維度目標各維度 +1
 // 用「被計算的那一週」所屬的週／月／年，不能用今天，否則過去的分數會跟著現在的目標變動
 function calcGoalBonuses(wkey){
-  const data=db();
+  const data=dbRO();
   const mkey=getMk(wkey),ykey=getYk(wkey);
   const gb={health:0,finance:0,work:0,social:0,mental:0};
   // periodUsed tracks how much bonus each dim has already received from each period,
@@ -1955,7 +1964,7 @@ function calcGoalBonuses(wkey){
 }
 
 function calcWeek(wkey){
-  const data=db();
+  const data=dbRO();
   const days=wDays(wkey);
   const mkey=getMk(wkey),ykey=getYk(wkey);
   const mult=l=>l&&l.retroactive?0.8:1;
@@ -1975,11 +1984,11 @@ function calcWeek(wkey){
   const goalB=calcGoalBonuses(wkey);
 
   // Finance: new = sum spendAmount vs weeklyBudget; legacy = +1/-1.5 formula
-  const weeklyBudget=(Y.monthly_budget||25000)/4;
+  const weeklyBudget=monthBudget(ykey,data)/4;
   let weeklySpend=0,spendDays=0,legacySum=0,legacyDays=0;
   days.forEach(d=>{
     const log=data.daily[d];if(!log)return;const m=mult(log);
-    if(typeof log.spendAmount==='number'){weeklySpend+=log.spendAmount*m;spendDays++;}
+    if(typeof log.spendAmount==='number'){weeklySpend+=log.spendAmount;spendDays++;}
     else if(log.overBudget!==undefined){
       if(log.overBudget){legacySum-=1.5*m;}else{legacySum+=1*m;}
       legacyDays++;
@@ -2008,7 +2017,7 @@ function calcWeek(wkey){
   const workGoal=M.work_goal_met===true?2:M.work_goal_met===false?-1:0;
   const learningScore=W.learning_note!==undefined?(W.learning_note?1:0):(W.learning?1:0);
   const work   =r(workBase+learningScore+workGoal+(bonus.work||0)+(goalB.work||0));
-  // Social: tiered 0/3/6/8 base + note bonus +2 (max 10)
+  // Social: tiered 0/4/8 base + note bonus +2 (max 10)
   const dailySocialCount=days.filter(d=>d<=today&&data.daily?.[d]?.socialToday===true).length;
   const hasSocialNote=days.some(d=>d<=today&&data.daily?.[d]?.socialToday===true&&(data.daily[d]?.socialNote||'').trim().length>0);
   const socialBase=dailySocialCount>=2?8:dailySocialCount===1?4:0;
@@ -2025,8 +2034,9 @@ function calcWeek(wkey){
 }
 
 function calcMonth(mkey){
-  const weeks=weeksOfMonth(mkey);
+  let weeks=weeksOfMonth(mkey);
   if(!weeks.length)return null;
+  if(mkey===mk()){const cur=wk(),done=weeks.filter(w=>w<cur);weeks=done.length?done:[cur];} // 還沒到的週不要當成 0 分
   const sc=weeks.map(w=>calcWeek(w));
   const a=k=>r(sc.reduce((s,x)=>s+x[k],0)/sc.length);
   return{health:a('health'),finance:a('finance'),work:a('work'),social:a('social'),mental:a('mental'),total:a('total')};
@@ -2043,7 +2053,7 @@ function streak(){
 }
 
 function getDailyStreak(key){
-  const data=db(),today=dk();
+  const data=dbRO(),today=dk();
   const check=log=>{
     if(!log)return false;
     if(key==='exercise')return log.exercise===true;
@@ -2055,7 +2065,7 @@ function getDailyStreak(key){
   const d=new Date(today+'T12:00:00');
   if(!check(data.daily[today]))d.setDate(d.getDate()-1);
   for(let i=0;i<400;i++){
-    const dstr=d.toISOString().slice(0,10);
+    const dstr=dk(d);
     if(check(data.daily[dstr])){count++;d.setDate(d.getDate()-1);}
     else break;
   }
@@ -2292,7 +2302,7 @@ function daysBetween(d1,d2){
 }
 
 function calcBehaviorProgress(achKey){
-  const data=db();
+  const data=dbRO();
   const ach=ACHIEVEMENTS.find(a=>a.key===achKey);
   if(!ach)return{accumulated:0};
   const allDays=Object.keys(data.daily).sort();
@@ -2356,14 +2366,14 @@ function showTierDetail(achKey,tierId){
   const el=document.getElementById('tierModal');if(el)el.remove();
   const modal=document.createElement('div');modal.id='tierModal';
   modal.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:998;display:flex;align-items:flex-end';
-  modal.innerHTML=`<div style="background:#fff;border-radius:20px 20px 0 0;padding:24px 20px;width:100%;max-width:580px;margin:0 auto">
+  modal.innerHTML=`<div style="background:#0f1629;color:#e2e8f0;border-radius:20px 20px 0 0;padding:24px 20px;width:100%;max-width:580px;margin:0 auto">
     <div style="text-align:center;margin-bottom:16px">
       <div style="font-size:2.2rem">${tier.icon}</div>
       <div style="font-size:1rem;font-weight:800;margin-top:6px">${ach.icon} ${ach.label}</div>
       <div style="font-size:.8rem;color:${isUnlocked?'#10b981':'#94a3b8'};margin-top:4px">${isUnlocked?`✅ 解鎖於 ${unlockedDate}`:`需累積 ${tier.days} 天（尚差 ${Math.max(0,tier.days-accumulated)} 天）`}</div>
     </div>
-    <div style="font-size:.72rem;font-weight:700;color:rgba(255,255,255,.38);letter-spacing:.5px;margin-bottom:8px">🎁 解鎖獎勵</div>
-    <div id="tierRewardDisplay" style="font-size:.9rem;color:#e2e8f0;background:rgba(255,255,255,.05);border-radius:12px;padding:14px;line-height:1.6;margin-bottom:16px">${reward||'（尚未設定獎勵）'}</div>
+    <div style="font-size:.72rem;font-weight:700;color:rgba(255,255,255,.6);letter-spacing:.5px;margin-bottom:8px">🎁 解鎖獎勵</div>
+    <div id="tierRewardDisplay" style="font-size:.9rem;color:#e2e8f0;background:rgba(255,255,255,.05);border-radius:12px;padding:14px;line-height:1.6;margin-bottom:16px">${esc(reward)||'（尚未設定獎勵）'}</div>
     <div style="display:flex;gap:8px">
       <button id="tierEditBtn" onclick="editTierReward('${achKey}','${tierId}')" style="flex:1;padding:13px;background:rgba(129,140,248,.12);border:1px solid rgba(129,140,248,.25);border-radius:12px;font-size:.85rem;font-weight:700;cursor:pointer;color:#818cf8">✏️ 修改獎勵</button>
       <button onclick="document.getElementById('tierModal').remove()" style="flex:1;padding:13px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border:none;border-radius:12px;font-size:.88rem;font-weight:800;cursor:pointer">關閉</button>
@@ -2378,7 +2388,7 @@ function editTierReward(achKey,tierId){
   const current=display.textContent.trim()==='（尚未設定獎勵）'?'':display.textContent.trim();
   const ta=document.createElement('textarea');ta.id='tierRewardDisplay';
   ta.value=current;
-  ta.style.cssText='width:100%;padding:12px;border:1.5px solid #4f46e5;border-radius:10px;font-size:.88rem;font-family:inherit;resize:none;height:80px;outline:none;box-sizing:border-box';
+  ta.style.cssText='width:100%;padding:12px;border:1.5px solid #818cf8;border-radius:10px;background:rgba(255,255,255,.06);color:#e2e8f0;font-size:.88rem;font-family:inherit;resize:none;height:80px;outline:none;box-sizing:border-box';
   display.replaceWith(ta);ta.focus();
   const btn=document.getElementById('tierEditBtn');
   btn.textContent='💾 儲存';btn.style.background='#10b981';btn.style.color='#fff';
@@ -2505,16 +2515,18 @@ function renderHome(){
   const data=db();
   const todayLog=data.daily[dk()];
   document.getElementById('dBadge').style.display=(!isDayComplete(todayLog)&&!isDayQuickComplete(todayLog))?'block':'none';
-  document.getElementById('sBadge').style.display=(!data.weekly[curWk]||!data.monthly[mk()])?'block':'none';
   // Unsettled warning
   const prevW=prevWk(curWk);
   const warnEl=document.getElementById('unsettledWarn');
   if(warnEl){
-    const prevSettled=data.weekly&&data.weekly[prevW];
-    if(!prevSettled&&calcWeek(prevW).total>0){
-      warnEl.style.display='block';
-      warnEl.innerHTML=`⚠️ ${wkLabel(prevW)} 尚未結算（工作 +1 / 心理 +1 可能未計入）→ <span style="text-decoration:underline dotted">去結算</span>`;
-    } else {warnEl.style.display='none';}
+    const prevM=prevMk(curMk),rows=[];
+    if(!data.weekly?.[prevW]&&calcWeek(prevW).total>0)rows.push(`<div onclick="goSettle('w','${prevW}')">⚠️ ${wkLabel(prevW)} 尚未結算（工作 +1 / 心理 +1 可能未計入）→ <span style="text-decoration:underline dotted">去結算</span></div>`);
+    if(new Date().getDate()<8&&!data.monthly?.[prevM]&&Object.keys(data.daily).some(d=>d.startsWith(prevM)))rows.push(`<div onclick="goSettle('m','${prevM}')">🗓️ ${parseInt(prevM.slice(5))} 月還沒結算 → <span style="text-decoration:underline dotted">去結算</span></div>`);
+    warnEl.style.display=rows.length?'block':'none';
+    warnEl.innerHTML=rows.join('<div style="height:8px"></div>');
+    // 紅點：有過期沒結算的、週日、月底最後兩天才亮（以前從週一亮到結算完）
+    const n=new Date(),eom=new Date(n.getFullYear(),n.getMonth()+1,0).getDate();
+    document.getElementById('sBadge').style.display=rows.length||(n.getDay()===0&&!data.weekly[curWk])||(n.getDate()>eom-2&&!data.monthly[curMk])?'block':'none';
   }
 
   // Radar
@@ -2542,8 +2554,8 @@ function renderHome(){
     const task_bonus=(n)=>n?` | ${_lang==='en'?'Task':'任務'} +${n.toFixed(1)}`:'';
     const srcMap={
       health:`${_lang==='en'?'Ex':'運動'}${ws._ex}d ${_lang==='en'?'Sl':'睡眠'}${ws._sl}d ${_lang==='en'?'Diet':'忌口'}${ws._fried}d | ${_lang==='en'?'Mo Goal':'月目標'}${M.health_goal_met===true?'✓':M.health_goal_met===false?'✗':lnk}${task_bonus(b.health)}`,
-      finance:ws._spendDays>0?`${_lang==='en'?'Wk':'本週'} <span style="color:${ws._weeklySpend>ws._weeklyBudget?'#f87171':'#34d399'};font-weight:600">NT$${ws._weeklySpend.toLocaleString()}</span> / ${Math.round(ws._weeklyBudget).toLocaleString()} | ${_lang==='en'?'Save':'儲蓄'}${M.saving!==undefined?(M.saving?'✓':'✗'):lnk}${task_bonus(b.finance)}`:
-        `${_lang==='en'?'Mo Save':'月儲蓄'}${M.saving!==undefined?(M.saving?'✓':'✗'):lnk}${task_bonus(b.finance)}`,
+      finance:ws._spendDays>0?`${_lang==='en'?'Wk':'本週'} <span style="color:${ws._weeklySpend>ws._weeklyBudget?'#f87171':'#34d399'};font-weight:600">NT$${ws._weeklySpend.toLocaleString()}</span> / ${Math.round(ws._weeklyBudget).toLocaleString()} | ${_lang==='en'?'Save':'儲蓄'}${M.saving===true?'✓':M.saving===false?'✗':lnk}${task_bonus(b.finance)}`:
+        `${_lang==='en'?'Mo Save':'月儲蓄'}${M.saving===true?'✓':M.saving===false?'✗':lnk}${task_bonus(b.finance)}`,
       work:`${_lang==='en'?'Rating':'自評'} ${ws._workBase!==undefined?ws._workBase.toFixed(1):'—'}/10 ${_lang==='en'?'Learn':'學習'}${W.learning_note?'✓':(W.learning!==undefined?(W.learning?'✓':'—'):lnk)} | ${_lang==='en'?'Mo Goal':'月目標'}${M.work_goal_met===true?'✓':M.work_goal_met===false?'✗':lnk}${task_bonus(b.work)}`,
       social:`${_lang==='en'?'Social':'社交'} ${ws._scDays??0}d（${(ws._socialWeek??0).toFixed(0)}${_lang==='en'?'pt':'分'}）| ${_lang==='en'?'Mo Goal':'月目標'}${M.social_goal_met===true?'✓':M.social_goal_met===false?'✗':lnk}${task_bonus(b.social)}`,
       mental:`${_lang==='en'?'Mood':'心情'}${ws._mood>0?ws._mood.toFixed(1):_lang==='en'?'—':'無'}/5 ${_lang==='en'?'Phone':'手機'}${ws._phone??0}d | ${_lang==='en'?'Reflect':'週反思'}${W.mental_note?'✓':(W.reflection!==undefined?(W.reflection?'✓':'✗'):lnk)}${(lastWeekOfMonth||M.monthly_review_note)?` | ${_lang==='en'?'Mo Rev':'月回顧'}${M.monthly_review_note?'✓':lnk}`:''}${task_bonus(b.mental)}`,
@@ -2574,13 +2586,15 @@ function renderHome(){
 // ════════════════════════════════
 // RENDER DAILY
 // ════════════════════════════════
-function renderDaily(){
+const isLate=day=>day<dk(new Date(Date.now()-4*36e5)); // 睡前填、過了半夜才存：凌晨 4 點前填昨天的不算補記
+// keep：打到一半就不要重填表格，只更新其他地方
+function renderDaily(keep){
   const data=db();
   const today=dk();
   const targetDay=editDay;
   const todayLog=data.daily[targetDay]||{};
   const isDatePast=targetDay<today;
-  const isRetro=isDatePast&&!todayLog.savedAt;     // 真正的補救：過去 + 從未存過
+  const isRetro=isLate(targetDay)&&!todayLog.savedAt;     // 真正的補救：過去 + 從未存過
   const isEditPast=isDatePast&&!!todayLog.savedAt; // 修改已存的過去紀錄
 
   // Retro banner + labels
@@ -2594,6 +2608,7 @@ function renderDaily(){
   document.getElementById('dDone').style.display=isComplete?'flex':'none';
   document.getElementById('dDoneQuick').style.display=isQuickDone?'flex':'none';
 
+  if(!(keep&&dailyDirty())){
   // Reset all inputs to neutral before loading
   DS.exercise=null;DS.sleep=null;DS.mood=null;DS.fried=null;DS.phoneOK=null;
   ['dey','den','dsy','dsn','dfy','dfn','phy','phn'].forEach(id=>document.getElementById(id).className='ynb');
@@ -2608,7 +2623,7 @@ function renderDaily(){
   const fill=(yid,nid,val)=>{if(val===undefined||val===null)return;document.getElementById(yid).className='ynb'+(val?' yn-y':'');document.getElementById(nid).className='ynb'+(val?'':' yn-n');};
   if(todayLog.exercise!==undefined){DS.exercise=todayLog.exercise;fill('dey','den',todayLog.exercise);}
   if(todayLog.sleep!==undefined){DS.sleep=todayLog.sleep;fill('dsy','dsn',todayLog.sleep);}
-  if(todayLog.fried!==undefined){DS.fried=todayLog.fried;setFried(todayLog.fried);}
+  if(todayLog.fried!==undefined&&todayLog.fried!==null){DS.fried=todayLog.fried;setFried(todayLog.fried);}
   if(todayLog.phoneOK!==undefined){DS.phoneOK=todayLog.phoneOK;setPhone(todayLog.phoneOK);}
   if(todayLog.mood){DS.mood=todayLog.mood;for(let i=1;i<=5;i++)document.getElementById(`m${i}`).classList.toggle('active',i===todayLog.mood);}
   selMoodTags=todayLog.moodTags||[];
@@ -2630,9 +2645,11 @@ function renderDaily(){
   renderWorkState();
   if(todayLog.workTomorrow){const p=todayLog.workTomorrow.split('\n');['wt1','wt2','wt3'].forEach((id,i)=>{document.getElementById(id).value=p[i]||'';});}
   if(todayLog.workScore){selWorkScore=todayLog.workScore;setWorkScore(todayLog.workScore);}
-  if(todayLog.socialToday!==undefined){setSocialToday(todayLog.socialToday);}
+  if(todayLog.socialToday!==undefined&&todayLog.socialToday!==null){setSocialToday(todayLog.socialToday);}
   if(todayLog.socialWith)document.getElementById('socialWith').value=todayLog.socialWith;
   if(todayLog.socialNote)document.getElementById('socialNote').value=todayLog.socialNote;
+  _dDay=targetDay;_dSnap=_dState();
+  }
 
   // Section status dots
   const _dot=(id,ok)=>{const el=document.getElementById(id);if(!el)return;el.textContent=ok?'✓':'';el.style.color=ok?'#34d399':'';};
@@ -2702,8 +2719,7 @@ function renderDaily(){
     const editWk2=wk(new Date(editDay+'T12:00:00'));
     const hintWkDays=wDays(editWk2);
     const wkSpend=hintWkDays.reduce((s,d)=>s+(data.daily[d]?.spendAmount||0),0);
-    const yData2=data.yearly[editDay.slice(0,4)]||{};
-    const wkBudget2=Math.round((yData2.monthly_budget||25000)/4);
+    const wkBudget2=Math.round(monthBudget(getYk(editWk2),data)/4);
     const over2=wkSpend>wkBudget2;
     const wkLabel2=editWk2===wk()?'本週':'該週';
     spendHintEl.innerHTML=wkLabel2+'已花 <span style="font-weight:700;color:'+(over2?'#f87171':'#fbbf24')+'">NT$'+wkSpend.toLocaleString()+'</span> / 預算 NT$'+wkBudget2.toLocaleString();
@@ -2740,7 +2756,7 @@ function togglePackPanel(){
 
 function renderPackPanel(){
   const data=db();
-  const existingTitles=new Set((data.tasks||[]).map(t=>t.title));
+  const existingTitles=new Set(liveTasks(data).map(t=>t.title));
   const freqLbl=_lang==='en'?{weekly:'W',monthly:'M',yearly:'Y'}:{weekly:'週',monthly:'月',yearly:'年'};
   document.getElementById('packPanel').innerHTML=TASK_PACKS.map(pack=>{
     const taskRows=pack.tasks.map(t=>{
@@ -2775,7 +2791,7 @@ function renderPackPanel(){
 
 function addSinglePackTask(task){
   const data=db();if(!data.tasks)data.tasks=[];
-  if(data.tasks.some(t=>t.title===task.title))return;
+  if(liveTasks(data).some(t=>t.title===task.title))return;
   data.tasks.push({id:uid(),title:task.title,dimensions:task.dimensions,frequency:task.frequency,difficulty:task.difficulty||'medium',completedPeriods:[],xpEarned:0,created:dk()});
   dbS(data);renderTasks();renderPackPanel();
   showToast(`✅ ${task.title}`);
@@ -2784,7 +2800,7 @@ function addSinglePackTask(task){
 function addPack(packId){
   const pack=TASK_PACKS.find(p=>p.id===packId);if(!pack)return;
   const data=db();if(!data.tasks)data.tasks=[];
-  const existingTitles=new Set(data.tasks.map(t=>t.title));
+  const existingTitles=new Set(liveTasks(data).map(t=>t.title));
   let added=0;
   pack.tasks.forEach(task=>{
     if(!existingTitles.has(task.title)){
@@ -2858,10 +2874,12 @@ function submitTask(){
   if(!data.tasks)data.tasks=[];
   const targetVal=parseInt(document.getElementById('taskTarget').value);
   const linkedDaily=document.getElementById('taskLinkedDaily').value;
+  if(linkedDaily&&!(targetVal>=2)){showToast('⚠️ 連動每日打卡要填目標次數（2 以上）');return;}
   const task={id:uid(),title,dimensions:selDims,frequency:taskFreq,difficulty:taskDiff,completedPeriods:[],xpEarned:0,created:dk()};
   if(targetVal>=2)task.target=targetVal;
-  if(linkedDaily&&targetVal>=2)task.linkedDaily=linkedDaily;
+  if(linkedDaily)task.linkedDaily=linkedDaily;
   data.tasks.push(task);
+  syncLinkedTasks(data); // 已經做到的就直接算
   dbS(data);
   document.getElementById('taskInput').value='';document.getElementById('taskTarget').value='';document.getElementById('taskLinkedDaily').value='';selDims=[];taskFreq='weekly';taskDiff='medium';
   toggleAddForm();
@@ -2928,24 +2946,27 @@ function computeLinkedCount(t,pkey,data){
   return days.filter(d=>{const log=data.daily[d];if(!log)return false;return field==='fried'?log.fried===false:!!log[field];}).length;
 }
 
-function syncLinkedTasks(data){
+// day＝剛存的是哪一天：除了現在這一期，也重算那天所屬的那一期（補的只加分，不給 XP）
+function syncLinkedTasks(data,day=dk()){
   let changed=false;
+  const at=new Date(day+'T12:00:00');
   (data.tasks||[]).forEach(t=>{
-    if(!t.linkedDaily||!t.target||t.target<2)return;
-    const pkey=getPeriodKey(t.frequency);
-    const count=computeLinkedCount(t,pkey,data);
-    if(!t.completionCounts)t.completionCounts={};
-    const old=t.completionCounts[pkey]||0;
-    if(old===count)return;
-    t.completionCounts[pkey]=count;changed=true;
-    const wasComplete=old>=t.target,isComplete=count>=t.target;
-    if(isComplete&&!wasComplete){
-      if(!t.completedPeriods)t.completedPeriods=[];
-      if(!t.completedPeriods.includes(pkey)){t.completedPeriods.push(pkey);t.xpEarned=(t.xpEarned||0)+taskXPVal(t.frequency,t.difficulty||'medium');}
-    }else if(!isComplete&&wasComplete){
-      t.completedPeriods=(t.completedPeriods||[]).filter(p=>p!==pkey);
-      t.xpEarned=Math.max(0,(t.xpEarned||0)-taskXPVal(t.frequency,t.difficulty||'medium'));
-    }
+    if(!t.linkedDaily||!t.target||t.target<2||t.ended)return;
+    const cur=getPeriodKey(t.frequency),from=getPeriodKey(t.frequency,new Date((t.created||day)+'T12:00:00')),xp=taskXPVal(t.frequency,t.difficulty||'medium');
+    [...new Set([cur,getPeriodKey(t.frequency,at)])].forEach(pkey=>{
+      if(pkey<from)return; // 還沒有這個任務的時候
+      const count=computeLinkedCount(t,pkey,data),had=(t.completedPeriods||[]).includes(pkey),done=count>=t.target;
+      if(!t.completionCounts)t.completionCounts={};
+      if((t.completionCounts[pkey]||0)===count&&(pkey!==cur||had===done))return;
+      t.completionCounts[pkey]=count;changed=true;
+      if(done&&!had){
+        t.completedPeriods=[...(t.completedPeriods||[]),pkey];
+        if(pkey===cur)t.xpEarned=(t.xpEarned||0)+xp;
+      }else if(!done&&had){
+        t.completedPeriods=t.completedPeriods.filter(p=>p!==pkey);
+        t.xpEarned=pkey===cur?Math.max(0,(t.xpEarned||0)-xp):Math.min(t.xpEarned||0,t.completedPeriods.length*xp);
+      }
+    });
   });
   return changed;
 }
@@ -2987,22 +3008,25 @@ function cycleDiff(id){
   const order=['easy','medium','hard'];
   const cur=order.indexOf(t.difficulty||'medium');
   const newDiff=order[(cur+1)%3];
+  t.xpEarned=Math.round((t.xpEarned||0)/taskXPVal(t.frequency,t.difficulty||'medium'))*taskXPVal(t.frequency,newDiff); // 補勾的沒有 XP，換難度也不會多給
   t.difficulty=newDiff;
-  t.xpEarned=(t.completedPeriods||[]).length*taskXPVal(t.frequency,newDiff);
   dbS(data);renderTasks();renderHome();
   const dc=DIFF_CFG[newDiff];
   showToast(`${dc.icon} ${_lang==='en'?'Difficulty set to '+getDiffLabel(newDiff)+', XP updated':'難度改為 '+getDiffLabel(newDiff)+'，XP 已更新'}`);
 }
 
 function deleteTask(id){
-  if(!confirm('確定刪除這個任務嗎？'))return;
-  const data=db();
-  data.tasks=(data.tasks||[]).filter(t=>t.id!==id);
+  const data=db(),t=(data.tasks||[]).find(x=>x.id===id);if(!t)return;
+  const old=(t.completedPeriods||[]).some(p=>p!==getPeriodKey(t.frequency));
+  if(!confirm(old?'這個任務以前完成過。刪掉之後不會再出現，以前的分數和 XP 都留著。確定嗎？':(t.completedPeriods||[]).length?'確定刪除這個任務嗎？這次完成的加分和 XP 也會拿掉。':'確定刪除這個任務嗎？'))return;
+  if(old)t.ended=dk();
+  else data.tasks=data.tasks.filter(x=>x!==t);
   dbS(data);renderTasks();renderHome();
 }
+const liveTasks=data=>(data.tasks||[]).filter(t=>!t.ended); // 還在用的任務
 
 function renderTasks(){
-  const data=db();const tasks=data.tasks||[];
+  const data=db();const tasks=liveTasks(data);
   const curPeriods={weekly:wk(),monthly:mk(),yearly:yk()};
   const freqCfg=_lang==='en'?[
     {f:'weekly', label:'Weekly Tasks',badge:'fb-w',icon:'📅'},
@@ -3062,18 +3086,18 @@ function setST(t){
 }
 
 function renderSettle(){
-  const data=db();const curWk=wk(),curMk=mk(),curYk=yk();
-  const swk=settleWk||curWk;
-  const W=data.weekly[swk]||{},M=data.monthly[curMk]||{},Y=data.yearly[curYk]||{};
+  const data=db();const curWk=wk(),curYk=yk();
+  const swk=settleWk||curWk,curMk=settleMk||mk(); // curMk＝正在結算的那個月
+  const W=data.weekly[swk]||{},M=data.monthly[curMk]||{};
+  document.getElementById('settleMkLabel').textContent=curMk===mk()?(_lang==='en'?'This month':'本月'):curMk.replace('-','/');
+  document.getElementById('btnSettleMNext').style.opacity=curMk===mk()?'0.3':'1';
   document.getElementById('wDone').style.display=data.weekly[swk]?'flex':'none';
   document.getElementById('mDone').style.display=data.monthly[curMk]?'flex':'none';
   const swkLabelEl=document.getElementById('settleWkLabel');if(swkLabelEl)swkLabelEl.textContent=swk===curWk?'本週':wkLabel(swk);
   const nextBtn=document.getElementById('btnSettleNext');if(nextBtn)nextBtn.style.opacity=swk===curWk?'0.3':'1';
-  const fill=(yid,nid,val)=>{if(val===undefined||val===null)return;document.getElementById(yid).className='ynb'+(val?' yn-y':'');document.getElementById(nid).className='ynb'+(val?'':' yn-n');};
-  document.getElementById('wLearningNote').value=W.learning_note||'';
   // Auto-summary: finance
   const curDays=wDays(swk);const today2=dk();
-  const weeklyBudget2=(Y.monthly_budget||25000)/4;
+  const weeklyBudget2=monthBudget(getYk(swk),data)/4;
   const spendDays2=curDays.filter(d=>data.daily[d]?.spendAmount!==undefined);
   const totalSpend=spendDays2.reduce((s,d)=>s+(data.daily[d].spendAmount||0),0);
   const finEl=document.getElementById('wFinanceSummary');
@@ -3097,20 +3121,16 @@ function renderSettle(){
     scEl.innerHTML=`<div style="font-size:.82rem;color:rgba(255,255,255,.65)">${_T('week_social_auto')} <span style="font-weight:700;color:#a5b4fc">${socialDays2.length}${_lang==='en'?' day(s)':' 天'}</span> → ${_T('week_social_base')} ${scBase2}${_lang==='en'?' pts':' 分'}${scNote2?_T('week_social_note_bonus'):''} = <span style="font-weight:700;color:#a5b4fc">${scTotal2} / 10${_lang==='en'?' pts':' 分'}</span></div>`;
   }else{scEl.innerHTML=`<div style="font-size:.8rem;color:rgba(255,255,255,.38)">${_T('week_social_no')}</div>`;}
   // Load saved notes
-  document.getElementById('wWorkNote').value=W.work_note||'';
-  document.getElementById('wSocialNote').value=W.social_note||'';
-  document.getElementById('wMentalNote').value=W.mental_note||'';
-  fill('msy','msn',M.saving);fill('mfry','mfrn',M.finance_report);
-  if(M.saving!==undefined)MS.saving=M.saving;
-  if(M.finance_report!==undefined)MS.finance_report=M.finance_report;
-  fill('mhgy','mhgn',M.health_goal_met);fill('mwgy','mwgn',M.work_goal_met);fill('mscgy','mscgn',M.social_goal_met);
-  if(M.health_goal_met!==undefined)MS.health_goal_met=M.health_goal_met;
-  if(M.work_goal_met!==undefined)MS.work_goal_met=M.work_goal_met;
-  if(M.social_goal_met!==undefined)MS.social_goal_met=M.social_goal_met;
-  document.getElementById('mHealthGoalNote').value=M.health_goal_note||'';
-  document.getElementById('mWorkGoalNote').value=M.work_goal_note||'';
-  document.getElementById('mSocialGoalNote').value=M.social_goal_note||'';
-  document.getElementById('mMonthlyReviewNote').value=M.monthly_review_note||'';
+  if(_wKey!==swk||!_wDirty()){ // 打到一半就不要蓋掉
+    _put(_wIds,[W.learning_note,W.work_note,W.social_note,W.mental_note]);
+    _wKey=swk;_wSnap=_wState();
+  }
+  if(_mKey!==curMk||!_mDirty()){
+    Object.keys(MS).forEach(k=>{MS[k]=typeof M[k]==='boolean'?M[k]:null;}); // 沒選過就是空的，不會留著上個月的
+    _put(_mIds,[M.health_goal_note,M.work_goal_note,M.social_goal_note,M.monthly_review_note]);
+    _mKey=curMk;_mSnap=_mState();
+  }
+  drawMS();
   // Monthly auto-summaries
   const curMoDays=Object.keys(data.daily).filter(d=>d.startsWith(curMk)).sort();
   const mExDays=curMoDays.filter(d=>data.daily[d]?.exercise===true).length;
@@ -3128,7 +3148,7 @@ function renderSettle(){
   const msEl=document.getElementById('mSocialSummary');
   if(curMoDays.some(d=>data.daily[d]?.socialToday!==undefined)){msEl.innerHTML=`<div style="font-size:.82rem;color:rgba(255,255,255,.65)">${_T('month_social_auto')} <span style="font-weight:700;color:#a5b4fc">${mSocialDays2}${_lang==='en'?' day(s)':' 天'}</span>${_T('month_social_note')}</div>`;}
   else{msEl.innerHTML=`<div style="font-size:.8rem;color:rgba(255,255,255,.38)">${_T('month_social_no')}</div>`;}
-  if(Y.monthly_budget!==undefined){document.getElementById('ybi').value=Y.monthly_budget;document.getElementById('ybv').textContent='NT$'+Y.monthly_budget.toLocaleString();}
+  const bud=monthBudget(curYk,data);document.getElementById('ybi').value=bud;document.getElementById('ybv').textContent='NT$'+bud.toLocaleString();
   // Show set goals in monthly section
   _renderGoalRef('mHealthGoalRef','m',curMk,'health');
   _renderGoalRef('mWorkGoalRef','m',curMk,'work');
@@ -3143,26 +3163,6 @@ function renderSettle(){
     if(!(W.mental_note||'').trim())wMiss.push(_T('settle_hint_reflection'));
     wHint.innerHTML=wMiss.length?'<div style="background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);border-radius:10px;padding:9px 12px;font-size:.78rem;color:#fbbf24">'+_T('settle_hint_prefix')+wMiss.join(_lang==='en'?', ':'、')+'</div>':'';
   }
-
-  // Monthly settle hint + highlight unselected goal buttons
-  const mHint=document.getElementById('mSettleHint');
-  const goalMiss=[];
-  if(M.health_goal_met===undefined||M.health_goal_met===null)goalMiss.push('健康目標');
-  if(M.work_goal_met===undefined||M.work_goal_met===null)goalMiss.push('工作目標');
-  if(M.social_goal_met===undefined||M.social_goal_met===null)goalMiss.push('社交目標');
-  if(M.saving===undefined||M.saving===null)goalMiss.push('儲蓄');
-  if(M.finance_report===undefined||M.finance_report===null)goalMiss.push('財務報告');
-  if(mHint){
-    mHint.innerHTML=goalMiss.length?'<div style="background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);border-radius:10px;padding:9px 12px;font-size:.78rem;color:#fbbf24">⚠️ 尚未選擇：'+goalMiss.join('、')+'</div>':'';
-  }
-  // Highlight yn containers that haven't been selected yet
-  [['mhgyn',M.health_goal_met],['mwgyn',M.work_goal_met],['mscgyn',M.social_goal_met]].forEach(([id,val])=>{
-    const c=document.getElementById(id);if(!c)return;
-    const unset=val===undefined||val===null;
-    c.style.border=unset?'1.5px solid rgba(251,191,36,.45)':'';
-    c.style.borderRadius=unset?'12px':'';
-    c.style.padding=unset?'8px':'';
-  });
 }
 
 // ════════════════════════════════
@@ -3192,8 +3192,7 @@ function generateMonthReportText(mkey){
   const gratDays=logs.filter(l=>(l.gratitude||[]).filter(Boolean).length>=1).length;
   const spendLogs=logs.filter(l=>l.spendAmount>0);
   const totalSpend=spendLogs.reduce((s,l)=>s+l.spendAmount,0);
-  const yearData=data.yearly[String(yr)]||{};
-  const mBudget=yearData.monthly_budget||25000;
+  const mBudget=monthBudget(yr,data);
   const mc=data.monthly[mkey]||{};
   const msc=calcMonth(mkey);
   const psc=calcMonth(prevMk(mkey));
@@ -3269,8 +3268,9 @@ function generateMonthReportText(mkey){
     ?[['health_goal_met','Health'],['work_goal_met','Work'],['social_goal_met','Social']]
     :[['health_goal_met','健康'],['work_goal_met','工作'],['social_goal_met','社交']];
   lines.push((en?'🎯 Monthly Goals  ':'🎯 月目標  ')+GOAL_KEYS.map(([k,name])=>`${name}${mc[k]===true?'✅':mc[k]===false?'❌':'—'}`).join('  '));
+  const yn3=v=>v===true?'✅':v===false?'❌':'—';
   if(mc.saving!==undefined||mc.finance_report!==undefined)
-    lines.push(en?`   Saving${mc.saving?'✅':'❌'}  Finance report${mc.finance_report?'✅':'❌'}`:`　　儲蓄${mc.saving?'✅':'❌'}  財務報告${mc.finance_report?'✅':'❌'}`);
+    lines.push(en?`   Saving${yn3(mc.saving)}  Finance report${yn3(mc.finance_report)}`:`　　儲蓄${yn3(mc.saving)}  財務報告${yn3(mc.finance_report)}`);
   if(mc.monthly_review_note){
     lines.push('');
     lines.push(en?'📝 Monthly Review':'📝 月回顧');
@@ -3396,7 +3396,7 @@ function renderSpendStats(){
     return`<div style="display:inline-flex;align-items:center;gap:5px;background:rgba(251,191,36,.08);border:1.5px solid rgba(251,191,36,.25);border-radius:20px;padding:5px 12px;font-size:.8rem;font-weight:600">${CAT_ICONS[c]||'📦'} <span style="color:rgba(255,255,255,.7)">${catName(c)}</span>${hasAmounts&&amt?`<span style="color:#fbbf24">$${Math.round(amt).toLocaleString()}</span>`:`<span style="color:#fbbf24">${cnt}${_lang==='en'?' times':'次'}</span>`}<span style="color:rgba(255,255,255,.3);font-size:.7rem">${pct}%</span></div>`;
   }).join('');
   const recentRows=spendLogs.slice(0,12).map(l=>{const cats=getCats(l);const catLabel=cats.map(c=>`${CAT_ICONS[c]||'📦'}${catName(c)}`).join(' ');return`<div style="display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid rgba(99,102,241,.1)"><div style="font-size:.72rem;color:rgba(255,255,255,.38);min-width:40px">${l.date.slice(5)}</div><div style="font-size:.72rem;color:#fcd34d;min-width:52px;flex-shrink:0">${catLabel}</div>${l.spendAmount!==undefined?`<div style="font-size:.78rem;font-weight:700;color:#fbbf24;min-width:56px">$${l.spendAmount.toLocaleString()}</div>`:''}<div style="font-size:.8rem;color:rgba(255,255,255,.65);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l.spendDetail||'—')}</div></div>`;}).join('');
-  const Y2=data.yearly[dk().slice(0,4)]||{};const mBudget=Y2.monthly_budget||25000;
+  const mBudget=monthBudget(yk(),data);
   const thisMonth=dk().slice(0,7);const monthTotal=spendLogs.filter(l=>l.date.startsWith(thisMonth)&&l.spendAmount!==undefined).reduce((s,l)=>s+l.spendAmount,0);
   const monthBar=monthTotal>0?`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:.75rem;color:rgba(255,255,255,.5);margin-bottom:4px"><span>${_T('spend_month')}</span><span style="color:${monthTotal>mBudget?'#f87171':'#34d399'};font-weight:700">NT$${monthTotal.toLocaleString()} / ${mBudget.toLocaleString()}</span></div><div style="height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden"><div style="height:100%;border-radius:3px;background:${monthTotal>mBudget?'#f87171':'#34d399'};width:${Math.min(100,monthTotal/mBudget*100).toFixed(1)}%"></div></div></div>`:'';
   el.innerHTML=`${monthBar}<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">${catChips}</div><div style="font-size:.72rem;color:rgba(255,255,255,.38);margin-bottom:4px">${_T('spend_recent')}（${_lang==='en'?total+' '+_T('spend_cnt'):'共 '+total+' '+_T('spend_cnt')}）</div>${recentRows}`;
@@ -3431,7 +3431,7 @@ function genWeeklySummary(wkey){
   lines.push(`<b>📅 ${en?`Logged ${logs.length}/7 d`:`打卡 ${logs.length}/7 天`}</b>${moodAvg>0?`　${en?'Avg mood':'平均心情'} ${moodAvg.toFixed(1)}/5 ${moodE}`:''}`);
   lines.push(en?`🏃 Exercise ${exDays}d  Sleep ${slDays}d${friedDays?`  Junk food ${friedDays}d`:''}`:
                 `🏃 運動 ${exDays}天　睡眠達標 ${slDays}天${friedDays?`　吃垃圾食物 ${friedDays}天`:''}`);
-  if(newSpendLogs.length>0){const wkTotal=newSpendLogs.reduce((s,l)=>s+l.spendAmount,0);const Y2=data.yearly[new Date(wDays(wkey)[3]).getFullYear().toString()]||{};const wkBudget=(Y2.monthly_budget||25000)/4;lines.push(en?`💰 Week spend NT$${wkTotal.toLocaleString()} / ${Math.round(wkBudget).toLocaleString()}${wkTotal>wkBudget?` ⚠️ Over NT$${(wkTotal-wkBudget).toLocaleString()}`:''}`:
+  if(newSpendLogs.length>0){const wkTotal=newSpendLogs.reduce((s,l)=>s+l.spendAmount,0);const wkBudget=monthBudget(getYk(wkey),data)/4;lines.push(en?`💰 Week spend NT$${wkTotal.toLocaleString()} / ${Math.round(wkBudget).toLocaleString()}${wkTotal>wkBudget?` ⚠️ Over NT$${(wkTotal-wkBudget).toLocaleString()}`:''}`:
     `💰 本週花費 NT$${wkTotal.toLocaleString()} / ${Math.round(wkBudget).toLocaleString()}${wkTotal>wkBudget?` ⚠️超預算 NT$${(wkTotal-wkBudget).toLocaleString()}`:''}`);}
   else if(legacyUnderCnt+legacyOverCnt>0)lines.push(en?`💰 Under budget ${legacyUnderCnt}d  Over ${legacyOverCnt}d`:`💰 未超支 ${legacyUnderCnt}天　超支 ${legacyOverCnt}天`);
   if(stateBreakdown||workDones.length)lines.push(`💼 ${stateBreakdown||'—'}${workDones.length?`　${en?`Done ${workDones.length}`:`完成 ${workDones.length} 件`}`:''}`);
@@ -3444,13 +3444,13 @@ function genWeeklySummary(wkey){
   const socialNotes=socialLogs.map(l=>l.socialNote).filter(Boolean);
   if(socialNotes.length)lines.push(`<span style="color:rgba(165,180,252,.55)">💬 ${socialNotes.slice(0,2).map(n=>`「${esc(n)}」`).join(' ')}</span>`);
   if(grList.length)lines.push(`<span style="color:rgba(255,255,255,.45)">🙏 ${grList.slice(0,3).map(g=>`「${esc(g)}」`).join(' ')}</span>`);
-  if(discList.length)lines.push(`<span style="color:rgba(255,255,255,.38)">💭 ${discList.slice(0,2).map(d=>`「${d}」`).join(' ')}</span>`);
+  if(discList.length)lines.push(`<span style="color:rgba(255,255,255,.38)">💭 ${discList.slice(0,2).map(d=>`「${esc(d)}」`).join(' ')}</span>`);
   return lines.map(l=>`<div style="margin-bottom:5px;font-size:.8rem;line-height:1.5">${l}</div>`).join('');
 }
 
 function renderHistory(){
   const data=db();
-  const allWks=[...new Set([...Object.keys(data.weekly),...Object.keys(data.daily).map(d=>wk(new Date(d)))])].sort().reverse();
+  const allWks=[...new Set([...Object.keys(data.weekly),...Object.keys(data.daily).map(d=>wk(new Date(d+'T12:00:00')))])].sort().reverse();
   const el=document.getElementById('hist');
   if(!allWks.length){el.innerHTML=`<div class="empty"><div class="ei">📅</div><p>${_T('his_no_rec')}</p></div>`;return;}
   const MJ=['','😔','😕','😐','😊','😄'];
@@ -3464,7 +3464,7 @@ function renderHistory(){
       const days=wDays(w);
       const dayRows=days.map((day,i)=>{
         const log=data.daily[day];
-        if(!log)return`<tr><td style="color:rgba(255,255,255,.38)"><b>${DLBLS[i]}</b> ${day.slice(5)}</td><td colspan="8" style="color:rgba(255,255,255,.2);font-size:.7rem">${_T('his_no_check')}</td></tr>`;
+        if(!log)return`<tr><td style="color:rgba(255,255,255,.38)"><b>${DLBLS[i]}</b> ${day.slice(5)}</td><td colspan="8" style="color:rgba(255,255,255,.45);font-size:.7rem">${_T('his_no_check')}</td></tr>`;
         const isDayExp=expandedDay===day;
         const socialCell=log.socialToday===true?`<div>🤝</div>${log.socialWith?`<div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:rgba(165,180,252,.65);font-size:.62rem">${esc(log.socialWith)}</div>`:''}`:log.socialToday===false?`<span style="color:rgba(255,255,255,.25)">—</span>`:`<span style="color:rgba(255,255,255,.15)">?</span>`;
         const mainRow=`<tr style="cursor:pointer;${isDayExp?'background:rgba(99,102,241,.08)':''}" onclick="event.stopPropagation();toggleDayDetail('${day}')"><td><b>${DLBLS[i]}</b><br><span style="font-size:.6rem;color:rgba(255,255,255,.38)">${day.slice(5)}</span><div style="font-size:.55rem;color:rgba(99,102,241,.6);margin-top:2px">${isDayExp?'▲':'▼'}</div></td><td>${log.exercise?'🏃':'✕'}</td><td>${log.sleep?'😴':'✕'}</td><td>${log.phoneOK===true?'📵':log.phoneOK===false?'📱':'—'}</td><td>${log.mood?MJ[log.mood]:'—'}</td><td>${log.spendAmount!==undefined?(log.spendAmount===0?'<span style="color:#34d399">$0</span>':`<span style="color:#fbbf24">$${log.spendAmount.toLocaleString()}</span>`):(log.overBudget===false?'✅':log.overBudget===true?'💸':'—')}</td><td>${log.workState||'—'}</td><td style="max-width:60px;text-align:left;padding-left:2px">${socialCell}</td><td style="max-width:80px;text-align:left;padding-left:4px"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:rgba(255,255,255,.55);font-size:.72rem">${esc(log.workDone||'—')}</div>${log.workTomorrow?`<div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:rgba(255,255,255,.38);font-size:.62rem">→${esc(log.workTomorrow)}</div>`:''}</td></tr>`;
@@ -3639,8 +3639,7 @@ function _renderMonthReview(el,lbl){
   const gratDays=logs.filter(l=>(l.gratitude||[]).filter(Boolean).length>=1).length;
   const spendLogs=logs.filter(l=>l.spendAmount>0);
   const totalSpend=spendLogs.reduce((s,l)=>s+l.spendAmount,0);
-  const yearData=data.yearly[String(yr)]||{};
-  const mBudget=yearData.monthly_budget||25000;
+  const mBudget=monthBudget(yr,data);
   const CAT_ICONS={飲食:'🍴',交通:'🚌',購物:'🛍️',娛樂:'🎮',社交:'🤝',其他:'📦'};
   const catAmt={};
   spendLogs.forEach(l=>{const cats=Array.isArray(l.spendCategory)?l.spendCategory:(l.spendCategory?[l.spendCategory]:[]);cats.forEach(c=>catAmt[c]=(catAmt[c]||0)+l.spendAmount/Math.max(1,cats.length));});
@@ -3670,7 +3669,7 @@ function _renderMonthReview(el,lbl){
     '<div style="margin-bottom:8px"><div style="font-size:.7rem;font-weight:700;color:rgba(255,255,255,.35);letter-spacing:.5px;margin-bottom:7px">月目標</div><div style="display:flex;gap:6px">'+GOAL_KEYS.map(([k,name])=>{const v=mc[k];return'<span style="font-size:.78rem;font-weight:600;padding:4px 10px;border-radius:12px;background:'+(v===true?'rgba(52,211,153,.15)':v===false?'rgba(248,113,113,.12)':'rgba(255,255,255,.05)')+';color:'+(v===true?'#34d399':v===false?'#f87171':'rgba(255,255,255,.3)')+'">'+name+' '+(v===true?'✅':v===false?'❌':'—')+'</span>';}).join('')+'</div></div>'+
     (wksWithData.length?'<div style="border-top:1px solid rgba(99,102,241,.12);margin-top:6px;padding-top:8px;font-size:.75rem;color:rgba(255,255,255,.45)">'+
     (bestWk?'🏆 最高：<b style="color:#a5b4fc">'+wShort(bestWk.wkey)+'</b> '+bestWk.total.toFixed(1)+'分':'')+(worstWk&&worstWk.wkey!==bestWk.wkey?'　　🔻 最低：<b style="color:rgba(255,255,255,.4)">'+wShort(worstWk.wkey)+'</b> '+worstWk.total.toFixed(1)+'分':'')+'</div>':'')+
-    (mc.monthly_review_note?'<div style="border-top:1px solid rgba(99,102,241,.12);margin-top:8px;padding-top:8px"><div style="font-size:.7rem;font-weight:700;color:rgba(255,255,255,.32);letter-spacing:.5px;margin-bottom:5px">月回顧筆記</div><div style="font-size:.8rem;color:rgba(255,255,255,.6);line-height:1.65;white-space:pre-wrap">'+mc.monthly_review_note+'</div></div>':'')+
+    (mc.monthly_review_note?'<div style="border-top:1px solid rgba(99,102,241,.12);margin-top:8px;padding-top:8px"><div style="font-size:.7rem;font-weight:700;color:rgba(255,255,255,.32);letter-spacing:.5px;margin-bottom:5px">月回顧筆記</div><div style="font-size:.8rem;color:rgba(255,255,255,.6);line-height:1.65;white-space:pre-wrap">'+esc(mc.monthly_review_note)+'</div></div>':'')+
     '<button onclick="showMonthReport(\''+_rvPeriod+'\')" style="width:100%;margin-top:12px;padding:10px;background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.22);border-radius:10px;color:rgba(165,180,252,.75);cursor:pointer;font-size:.82rem;font-weight:600">📋 產生月度報告</button>';
 }
 function _renderYearReview(el,lbl){
@@ -3694,8 +3693,7 @@ function _renderYearReview(el,lbl){
   const phoneRate=n?Math.round(allLogs.filter(l=>l.phoneOK===true).length/n*100):0;
   const spendLogs=allLogs.filter(l=>l.spendAmount>0);
   const totalSpend=spendLogs.reduce((s,l)=>s+l.spendAmount,0);
-  const yearData=data.yearly[_rvPeriod]||{};
-  const mBudget=yearData.monthly_budget||25000;
+  const mBudget=monthBudget(_rvPeriod,data);
   const yearBudget=mBudget*12;
   const bestM=mScores.length?mScores.reduce((a,b)=>b.sc.total>a.sc.total?b:a):null;
   const worstM=mScores.length>1?mScores.reduce((a,b)=>b.sc.total<a.sc.total?b:a):null;
@@ -3727,7 +3725,66 @@ function _renderYearReview(el,lbl){
 const DS={exercise:null,sleep:null,mood:null,fried:null};
 const WS={};
 const MS={saving:null,finance_report:null,health_goal_met:null,work_goal_met:null,social_goal_met:null};
-let selMoodTags=[],selWorkState=null,selWorkScore=null,selCat=[],selSocialToday=null,editDay=dk(),gridWk='',settleWk='';
+let selMoodTags=[],selWorkState=null,selWorkScore=null,selCat=[],selSocialToday=null,editDay=dk(),gridWk='',settleWk='',settleMk='';
+
+// ── 換日、還沒存的內容 ──
+// 每張表單都記住「載入時長怎樣」，就知道有沒有打到一半；打到一半就不重填，切走、被系統關掉也還原得回來
+let _today=dk(),_dDay='',_dSnap='',_wKey='',_wSnap='',_mKey='',_mSnap='';
+const UNSAVED_KEY='life_rpg_unsaved';
+const _dIds=['gr1','gr2','gr3','discomfort','spendAmount','dSpendWhat','wd1','wd2','wd3','wt1','wt2','wt3','socialWith','socialNote'];
+const _wIds=['wLearningNote','wWorkNote','wSocialNote','wMentalNote'],_mIds=['mHealthGoalNote','mWorkGoalNote','mSocialGoalNote','mMonthlyReviewNote'];
+const _get=ids=>ids.map(i=>document.getElementById(i).value),_put=(ids,v)=>ids.forEach((i,n)=>{document.getElementById(i).value=v[n]||'';});
+const _dState=()=>JSON.stringify([DS.exercise,DS.sleep,DS.fried,DS.phoneOK,DS.mood,selMoodTags,selWorkState,selWorkScore,selCat,selSocialToday,_get(_dIds)]);
+const _wState=()=>JSON.stringify(_get(_wIds)),_mState=()=>JSON.stringify([MS,_get(_mIds)]);
+const dailyDirty=()=>!!_dDay&&_dDay===editDay&&_dState()!==_dSnap,_wDirty=()=>!!_wKey&&_wState()!==_wSnap,_mDirty=()=>!!_mKey&&_mState()!==_mSnap;
+function _leaveDay(){return !dailyDirty()||confirm(_lang==='en'?'This day has unsaved changes. Leave without saving?':'這天有還沒存的內容，離開就會不見。確定嗎？');}
+function _leaveSettle(){if(!_wDirty())settleWk=_wKey='';if(!_mDirty())settleMk=_mKey='';} // 沒有打到一半，下次進來就回到本週、本月
+// 放著過了半夜：沒有打到一半就換到今天；打到一半就留在原本那天（週、月），畫面會寫是哪天
+let _hidAt=0;
+function _checkNewDay(){
+  if(document.hidden)return; // 放在背景時先不動，回來再一次處理
+  const away=_hidAt&&Date.now()-_hidAt>36e5&&editDay!==dk(); // 看著以前某一天就離開，過很久再打開：也回到今天，才不會填到舊的那天
+  _hidAt=0;
+  if(_today===dk()&&!away)return;
+  if((away||editDay===_today)&&!dailyDirty())editDay=dk();
+  if(_wDirty())settleWk=_wKey;
+  if(_mDirty())settleMk=_mKey;
+  _today=dk();gridWk='';
+  const t=document.querySelector('.view.active')?.id.slice(5);
+  if(t==='daily')renderDaily(true);
+  if(t==='tasks')renderTasks();
+  if(t==='settle')renderSettle();
+  renderHome();
+}
+function _keepUnsaved(){
+  const u={};
+  if(dailyDirty())u.d=[editDay,_dState()];
+  if(_wDirty())u.w=[_wKey,_wState()];
+  if(_mDirty())u.m=[_mKey,_mState()];
+  try{if(Object.keys(u).length)localStorage.setItem(UNSAVED_KEY,JSON.stringify(u));else localStorage.removeItem(UNSAVED_KEY);}catch{}
+}
+function _backUnsaved(){
+  let u;try{u=JSON.parse(localStorage.getItem(UNSAVED_KEY));}catch{}
+  if(!u)return;
+  try{
+    if(u.d&&u.d[0]<=dk()){
+      editDay=u.d[0];renderDaily();
+      const[ex,sl,fr,ph,mo,tags,ws,sc,cat,so,v]=JSON.parse(u.d[1]),is=x=>typeof x==='boolean';
+      if(is(ex))setD('exercise',ex);if(is(sl))setD('sleep',sl);if(is(fr))setFried(fr);if(is(ph))setPhone(ph);if(mo)setMood(mo);
+      if(is(so))setSocialToday(so);
+      if(sc)setWorkScore(sc);
+      setWorkState(ws);selMoodTags=tags;renderMoodTags();_put(_dIds,v);onSpendAmountInput(v[4]);_put(_dIds,v);selCat=cat;renderCatBtns();
+    }
+    if(u.w){settleWk=u.w[0];renderSettle();_put(_wIds,JSON.parse(u.w[1]));}
+    if(u.m){settleMk=u.m[0];renderSettle();const[M,v]=JSON.parse(u.m[1]);Object.assign(MS,M);_put(_mIds,v);drawMS();}
+    if(dailyDirty()||_wDirty()||_mDirty())showToast(_lang==='en'?'Unsaved changes restored':'📝 上次打到一半的內容還在');
+  }catch{}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){_keepUnsaved();_hidAt=Date.now();}else _checkNewDay();});
+window.addEventListener('pagehide',_keepUnsaved);
+window.addEventListener('focus',_checkNewDay);window.addEventListener('pageshow',_checkNewDay);
+setInterval(_checkNewDay,60000);
+// ── 換日結束 ──
 
 function setD(k,v){DS[k]=v;const m={exercise:['dey','den'],sleep:['dsy','dsn']};const[y,n]=m[k];document.getElementById(y).className='ynb'+(v?' yn-y':'');document.getElementById(n).className='ynb'+(v?'':' yn-n');}
 function setFried(v){DS.fried=v;document.getElementById('dfy').className='ynb'+(v?' yn-n':'');document.getElementById('dfn').className='ynb'+(v?'':' yn-y');}
@@ -3736,18 +3793,21 @@ function setMood(v){DS.mood=v;for(let i=1;i<=5;i++)document.getElementById(`m${i
 function setW(k,v){WS[k]=v;}
 function setM(k,v){
   MS[k]=v;
+  drawMS();
+}
+// 月結算的按鈕、黃框、「尚未選擇」都照 MS 畫
+function drawMS(){
   const m={saving:['msy','msn'],finance_report:['mfry','mfrn'],health_goal_met:['mhgy','mhgn'],work_goal_met:['mwgy','mwgn'],social_goal_met:['mscgy','mscgn']};
-  const[y,n]=m[k];
-  document.getElementById(y).className='ynb'+(v?' yn-y':'');
-  document.getElementById(n).className='ynb'+(v?'':' yn-n');
-  // Clear amber border on yn container once a goal is selected
-  const ynIds={health_goal_met:'mhgyn',work_goal_met:'mwgyn',social_goal_met:'mscgyn'};
-  if(ynIds[k]){const c=document.getElementById(ynIds[k]);if(c){c.style.border='';c.style.borderRadius='';c.style.padding='';}}
-  // Live-update mSettleHint
+  for(const k in m){
+    document.getElementById(m[k][0]).className='ynb'+(MS[k]===true?' yn-y':'');
+    document.getElementById(m[k][1]).className='ynb'+(MS[k]===false?' yn-n':'');
+  }
+  const set=k=>typeof MS[k]==='boolean',ynIds={health_goal_met:'mhgyn',work_goal_met:'mwgyn',social_goal_met:'mscgyn'};
+  for(const k in ynIds){const c=document.getElementById(ynIds[k]);if(!c)continue;c.style.border=set(k)?'':'1.5px solid rgba(251,191,36,.45)';c.style.borderRadius=set(k)?'':'12px';c.style.padding=set(k)?'':'8px';}
   const hintEl=document.getElementById('mSettleHint');
   if(hintEl){
     const labels={health_goal_met:'健康目標',work_goal_met:'工作目標',social_goal_met:'社交目標',saving:'儲蓄',finance_report:'財務報告'};
-    const miss=['health_goal_met','work_goal_met','social_goal_met','saving','finance_report'].filter(key=>MS[key]===null||MS[key]===undefined);
+    const miss=Object.keys(labels).filter(k=>!set(k));
     hintEl.innerHTML=miss.length?'<div style="background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);border-radius:10px;padding:9px 12px;font-size:.78rem;color:#fbbf24">⚠️ 尚未選擇：'+miss.map(key=>labels[key]).join('、')+'</div>':'';
   }
 }
@@ -3793,22 +3853,30 @@ function setSocialToday(v){
   document.getElementById('socialDetail').style.display=v?'block':'none';
   if(!v){document.getElementById('socialWith').value='';document.getElementById('socialNote').value='';}
 }
-function editPastDay(day){editDay=day;renderDaily();}
-function backToToday(){editDay=dk();gridWk=wk();renderDaily();}
+function editPastDay(day){if(day===editDay||!_leaveDay())return;editDay=day;renderDaily();}
+function backToToday(){if(editDay!==dk()&&!_leaveDay())return;const same=editDay===dk();editDay=dk();gridWk=wk();renderDaily(same);}
 function shiftGridWk(dir){
   if(!gridWk||gridWk>wk())gridWk=wk();
   const nw=dir<0?prevWk(gridWk):nextWk(gridWk);
   if(nw>wk())return;
   gridWk=nw;
-  renderDaily();
+  renderDaily(true);
 }
 function shiftSettleWk(dir){
   if(!settleWk)settleWk=wk();
   const nw=dir<0?prevWk(settleWk):nextWk(settleWk);
   if(nw>wk())return;
   settleWk=nw;
+  _wKey=''; // 換一週就讀那一週的
   renderSettle();
 }
+function shiftSettleMk(dir){
+  const m=dir<0?prevMk(settleMk||mk()):nextMk(settleMk||mk());
+  if(m>mk())return;
+  settleMk=m;_mKey='';
+  renderSettle();
+}
+function goSettle(t,key){setST(t);if(t==='w'){settleWk=key;_wKey='';}else{settleMk=key;_mKey='';}go('settle');window.scrollTo(0,0);} // 首頁的「還沒結算」：直接打開那一週、那個月
 
 // ════════════════════════════════
 // SAVE
@@ -3825,41 +3893,43 @@ function saveDaily(){
   const targetDay=editDay;
   const existing=data.daily[targetDay]||{};
   const isDatePast=targetDay<today;
-  const isRetro=isDatePast&&!existing.savedAt;     // 真正補救：過去 + 從未存過
+  const isRetro=isLate(targetDay)&&!existing.savedAt;     // 真正補救：過去 + 從未存過
   const isEditPast=isDatePast&&!!existing.savedAt; // 修改已存的過去紀錄
   const isFirstSave=!existing.savedAt;
   const beforeXP=isFirstSave?getTotalXP():0;
   data.daily[targetDay]={
     ...existing,
-    exercise:DS.exercise,sleep:DS.sleep,fried:DS.fried,phoneOK:DS.phoneOK!==null?DS.phoneOK:undefined,mood:DS.mood,
+    exercise:DS.exercise??undefined,sleep:DS.sleep??undefined,fried:DS.fried??undefined,phoneOK:DS.phoneOK??undefined,mood:DS.mood, // 沒回答就不存，才不會被當成已填
     moodTags:selMoodTags,
     gratitude:[gr1,gr2,gr3],
     discomfort:document.getElementById('discomfort').value.trim(),
-    ...(spendAmt!==null?{spendAmount:spendAmt}:{}),
-    ...(spendAmt>0?{spendDetail:document.getElementById('dSpendWhat').value.trim(),spendCategory:[...selCat]}:{}),
+    ...(spendAmt>0?{spendAmount:spendAmt,spendDetail:document.getElementById('dSpendWhat').value.trim(),spendCategory:[...selCat]}
+      :spendAmt===0||typeof existing.spendAmount==='number'?{spendAmount:spendAmt??undefined,spendDetail:undefined,spendCategory:undefined}:{}), // 清空或改成 0：品項和分類一起拿掉
     workDone:['wd1','wd2','wd3'].map(id=>document.getElementById(id).value.trim()).filter(Boolean).join('\n'),
     workState:selWorkState,
     workTomorrow:['wt1','wt2','wt3'].map(id=>document.getElementById(id).value.trim()).filter(Boolean).join('\n'),
     workScore:selWorkScore,
-    socialToday:selSocialToday,
-    ...(selSocialToday?{socialWith:document.getElementById('socialWith').value.trim(),socialNote:document.getElementById('socialNote').value.trim()}:{}),
+    socialToday:selSocialToday??undefined,
+    ...(selSocialToday?{socialWith:document.getElementById('socialWith').value.trim(),socialNote:document.getElementById('socialNote').value.trim()}:selSocialToday===false?{socialWith:undefined,socialNote:undefined}:{}),
     xp:existing.xp||(isFirstSave&&!isRetro?10:0),
     retroactive:isRetro&&!existing.savedAt?true:(existing.retroactive||false),
     savedAt:new Date().toISOString()
   };
+  _goalKeep(data,targetDay);
   dbS(data);
-  if(syncLinkedTasks(data))dbS(data);
+  if(syncLinkedTasks(data,targetDay))dbS(data);
   if(isFirstSave&&!isRetro)checkLevelUp(beforeXP,getTotalXP()); // 只有今日首次存才檢查升級
-  if(isRetro)editDay=today; // 補救完成後跳回今天；修改已存紀錄則留在原頁
+  if(isDatePast&&!isEditPast)editDay=today; // 第一次存以前的日子，存完跳回今天；修改已存紀錄則留在原頁
+  _dDay='';_keepUnsaved(); // 已經存好，重新載入
   checkAndUnlockAchievements();
   checkAndUnlockMilestones();
   renderDaily();renderHome();
-  showToast(isRetro?`⏪ ${targetDay} 補救完成（×0.8）`:isEditPast?`✏️ ${targetDay} 紀錄已更新`:'☀️ 今日紀錄完成！ +10 XP');
+  showToast(isRetro?`⏪ ${targetDay} 補救完成（×0.8）`:isEditPast?`✏️ ${targetDay} 紀錄已更新`:isDatePast?`🌙 ${targetDay} 紀錄完成！ +10 XP`:'☀️ 今日紀錄完成！ +10 XP');
 }
 
 function saveWeekly(){
   const data=db();
-  const swk=settleWk||wk();
+  const swk=_wKey||settleWk||wk(); // 存到畫面上那一週
   const prev=data.weekly[swk]||{};
   const saved={...prev,savedAt:new Date().toISOString()};
   const ln=document.getElementById('wLearningNote').value.trim();
@@ -3872,21 +3942,21 @@ function saveWeekly(){
   saved.mental_note=mn;
   delete saved.reflection;
   data.weekly[swk]=saved;
-  dbS(data);
+  dbS(data);_wKey='';_keepUnsaved();
   checkAndUnlockMilestones();
-  renderSettle();go('home');showToast(swk===wk()?'📅 本週結算已儲存':`📅 ${wkLabel(swk)} 結算已儲存`);
+  go('home');showToast(swk===wk()?'📅 本週結算已儲存':`📅 ${wkLabel(swk)} 結算已儲存`);
 }
 
 function saveMonthly(){
-  const data=db();
-  const prev=data.monthly[mk()]||{};
+  const data=db(),smk=_mKey||settleMk||mk(); // 存到畫面上那個月（過了半夜才按也不會存錯月）
+  const prev=data.monthly[smk]||{};
   const mrvNote=document.getElementById('mMonthlyReviewNote').value.trim();
   const mhNote=document.getElementById('mHealthGoalNote').value.trim();
   const mwNote=document.getElementById('mWorkGoalNote').value.trim();
   const msNote=document.getElementById('mSocialGoalNote').value.trim();
-  data.monthly[mk()]={saving:MS.saving??false,finance_report:MS.finance_report??false,health_goal_met:MS.health_goal_met??null,work_goal_met:MS.work_goal_met??null,social_goal_met:MS.social_goal_met??null,monthly_review_note:mrvNote||undefined,health_goal_note:mhNote||undefined,work_goal_note:mwNote||undefined,social_goal_note:msNote||undefined,xp:prev.xp||0,savedAt:new Date().toISOString()};
-  dbS(data);
-  renderSettle();go('home');showToast('🗓️ 本月結算已儲存');
+  data.monthly[smk]={saving:MS.saving??null,finance_report:MS.finance_report??null,health_goal_met:MS.health_goal_met??null,work_goal_met:MS.work_goal_met??null,social_goal_met:MS.social_goal_met??null,monthly_review_note:mrvNote||undefined,health_goal_note:mhNote||undefined,work_goal_note:mwNote||undefined,social_goal_note:msNote||undefined,xp:prev.xp||0,savedAt:new Date().toISOString()};
+  dbS(data);_mKey='';_keepUnsaved();
+  go('home');showToast(smk===mk()?'🗓️ 本月結算已儲存':`🗓️ ${parseInt(smk.slice(5))} 月結算已儲存`);
 }
 
 function saveYearly(){
@@ -3964,7 +4034,7 @@ function exportDailyCSV(){
   if(!days.length){showToast('⚠️ 尚無每日紀錄');return;}
   const WD=['日','一','二','三','四','五','六'];
   const yn=v=>v===true?'是':v===false?'否':'';
-  const headers=['日期','週次','星期','運動','睡眠','忌口垃圾食物','心情(1-5)','心情關鍵詞','感恩1','感恩2','感恩3','今日心得','今日花費(NT$)','花費內容','消費類別','工作完成','工作狀態','明日優先','補救紀錄'];
+  const headers=['日期','週次','星期','運動','睡眠','忌口垃圾食物','心情(1-5)','心情關鍵詞','感恩1','感恩2','感恩3','今日心得','今日花費(NT$)','花費內容','消費類別','工作完成','工作狀態','明日優先','補救紀錄','手機≤7小時','工作自評(1-5)','社交','跟誰','社交心得'];
   const rows=days.map(day=>{
     const l=data.daily[day];
     const d=new Date(day+'T12:00:00');
@@ -3978,7 +4048,8 @@ function exportDailyCSV(){
       csvEsc(l.discomfort),
       l.spendAmount!==undefined?l.spendAmount:(l.overBudget===true?'超支':l.overBudget===false?'0':''),csvEsc(l.spendDetail),csvEsc(Array.isArray(l.spendCategory)?l.spendCategory.join('、'):l.spendCategory),
       csvEsc(l.workDone),l.workState||'',csvEsc(l.workTomorrow),
-      l.retroactive?'是':'否'
+      l.retroactive?'是':'否',
+      yn(l.phoneOK),l.workScore||'',yn(l.socialToday),csvEsc(l.socialWith),csvEsc(l.socialNote)
     ].join(',');
   });
   const blob=new Blob(['﻿'+[headers.join(','),...rows].join('\n')],{type:'text/csv;charset=utf-8'});
@@ -4009,10 +4080,12 @@ function exportWeeklyCSV(){
 // ════════════════════════════════
 const TABS=['home','daily','tasks','settle','history'];
 function go(tab){
-  if(tab!=='daily'){editDay=dk();}
+  _checkNewDay();
+  if(tab!=='daily'&&!dailyDirty())editDay=dk(); // 打到一半去看別頁，回來還在
+  if(tab!=='settle')_leaveSettle();
   TABS.forEach(t=>{document.getElementById(`view-${t}`).classList.toggle('active',t===tab);document.getElementById(`n-${t}`).classList.toggle('active',t===tab);});
   if(tab==='home')renderHome();
-  if(tab==='daily')renderDaily();
+  if(tab==='daily')renderDaily(true);
   if(tab==='tasks')renderTasks();
   if(tab==='settle')renderSettle();
   if(tab==='history'){renderReview();renderMonthCompare();renderMoodTagStats();renderHistory();renderSpendStats();renderAchievements();renderTrendChart();renderSyncStatus();}
@@ -4257,20 +4330,50 @@ const GOAL_TEMPLATES={
 };
 
 function _goalPKey(){return _goalPeriod==='w'?wk():_goalPeriod==='m'?mk():yk();}
+const goalDims=g=>Array.isArray(g.dims)&&g.dims.length?g.dims:[g.dim].filter(Boolean);
+// 某一期的目標。這一期還沒設過，就把最近一次的帶過來（週往前找 4 週、月往前找 3 個月；年目標每年重新想）
+// 只是拿來顯示；記錄了每日、或動到目標（達成、新增、刪除）才會存進這一期
+function goalsOf(data,p,pk){
+  const G=(data.goals||{})[p]||{};
+  if(G[pk])return G[pk];
+  let k=pk;
+  for(let i=0;i<({w:4,m:3}[p]||0);i++){
+    k=p==='w'?prevWk(k):prevMk(k);
+    if(G[k])return G[k].map(g=>({id:String(g.id).split('@')[0]+'@'+pk,title:g.title,dim:g.dim,dims:[...goalDims(g)],target:g.target??null,unit:g.unit||'',completedPeriods:[],xpEarned:0}));
+  }
+  return[];
+}
+function _goalStore(data,p,pk){ // 要改之前：先把帶過來的存進這一期
+  const l=goalsOf(data,p,pk);
+  data.goals=data.goals||{};data.goals[p]=data.goals[p]||{};
+  return data.goals[p][pk]=l;
+}
+// 有記錄的那一週、那個月，就把帶過來的目標存進去：一直有在用就一直帶著，中間整段沒用才會停
+function _goalKeep(data,day){
+  const d=new Date(day+'T12:00:00');
+  [['w',wk(d)],['m',mk(d)]].forEach(([p,k])=>{if(!((data.goals||{})[p]||{})[k]&&goalsOf(data,p,k).length)_goalStore(data,p,k);});
+}
+// 剛過完的那一期還可以補勾：週目標到星期三，月目標到 7 號，年目標到 1 月底
+function _goalLate(p){
+  const d=new Date(dk()+'T12:00:00');
+  return p==='w'?((d.getDay()+6)%7<3?prevWk(wk()):''):p==='m'?(d.getDate()<8?prevMk(mk()):''):d.getMonth()?'':String(d.getFullYear()-1);
+}
 
 function renderGoals(){
   const data=db();
   const pk=_goalPKey();
-  const list=((data.goals||{})[_goalPeriod]||{})[pk]||[];
+  const list=goalsOf(data,_goalPeriod,pk),lateK=_goalLate(_goalPeriod);
   const el=document.getElementById('goalList');
   if(!el)return;
+  const late=(((data.goals||{})[_goalPeriod]||{})[lateK]||[]).filter(g=>!(g.completedPeriods||[]).includes(lateK));
+  const lateHTML=!late.length?'':`<div style="font-size:.74rem;color:rgba(255,255,255,.45);margin:12px 0 6px">${_goalPeriod==='w'?'上週':_goalPeriod==='m'?'上個月':'去年'}還沒勾的，做到了現在還可以補：</div>`+late.map(g=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;margin-bottom:4px"><span style="font-size:.82rem;color:rgba(255,255,255,.6);min-width:0">${goalDims(g).map(k=>DIMS.find(d=>d.key===k)?.icon||'').join('')} ${esc(g.title)}</span><button onclick="toggleGoalComplete('${esc(g.id)}','${lateK}')" style="flex-shrink:0;padding:4px 8px;border-radius:8px;font-size:.72rem;font-weight:700;cursor:pointer;border:1px solid rgba(99,102,241,.3);background:rgba(99,102,241,.1);color:#818cf8">補勾達成</button></div>`).join('');
   if(!list.length){
-    el.innerHTML='<div style="text-align:center;padding:10px 0;font-size:.82rem;color:rgba(255,255,255,.28)">尚無目標，點下方新增</div>';
+    el.innerHTML='<div style="text-align:center;padding:10px 0;font-size:.82rem;color:rgba(255,255,255,.28)">尚無目標，點下方新增</div>'+lateHTML;
     return;
   }
   const pts=_goalPeriod==='w'?'+1':_goalPeriod==='m'?'+3':'+7';
   el.innerHTML=list.map(g=>{
-    const dims=Array.isArray(g.dims)&&g.dims.length?g.dims:[g.dim].filter(Boolean);
+    const dims=goalDims(g);
     const isMulti=dims.length>1;
     const icons=dims.map(k=>DIMS.find(d=>d.key===k)?.icon||'').join('');
     const color=DIMS.find(d=>d.key===dims[0])?.color||'#818cf8';
@@ -4278,7 +4381,7 @@ function renderGoals(){
     const badge=g.target!=null?`<span style="font-size:.7rem;color:rgba(255,255,255,.4);margin-left:4px">→ ${esc(g.target)} ${esc(g.unit||'')}</span>`:'';
     const bonusBadge=`<span style="font-size:.68rem;color:#a5b4fc;margin-left:6px">${isMulti?'各+1':pts}</span>`;
     const done=(g.completedPeriods||[]).includes(pk);
-    return`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:${done?'rgba(52,211,153,.08)':'rgba(255,255,255,.05)'};border:1px solid ${done?'rgba(52,211,153,.25)':'transparent'};border-radius:10px;margin-bottom:6px">
+    return`<div data-gid="${esc(g.id)}" style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:${done?'rgba(52,211,153,.08)':'rgba(255,255,255,.05)'};border:1px solid ${done?'rgba(52,211,153,.25)':'transparent'};border-radius:10px;margin-bottom:6px">
       <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0">
         <span style="font-size:1rem;flex-shrink:0">${icons}</span>
         <div>
@@ -4291,7 +4394,7 @@ function renderGoals(){
         <button onclick="deleteGoal('${g.id}')" style="background:none;border:none;color:rgba(255,255,255,.3);cursor:pointer;font-size:1.1rem;padding:2px 6px">×</button>
       </div>
     </div>`;
-  }).join('');
+  }).join('')+lateHTML;
 }
 
 function setGoalPeriod(p){
@@ -4346,11 +4449,7 @@ function addGoal(){
   const targetVal=document.getElementById('goalTarget').value;
   const unit=(document.getElementById('goalUnit').value||'').trim();
   const data=db();
-  if(!data.goals)data.goals={};
-  if(!data.goals[_goalPeriod])data.goals[_goalPeriod]={};
-  const pk=_goalPKey();
-  if(!data.goals[_goalPeriod][pk])data.goals[_goalPeriod][pk]=[];
-  data.goals[_goalPeriod][pk].push({
+  _goalStore(data,_goalPeriod,_goalPKey()).push({
     id:'g_'+Date.now(),title,
     dim:_goalDims[0],dims:[..._goalDims],
     target:targetVal!==''?parseFloat(targetVal):null,
@@ -4366,22 +4465,18 @@ function addGoal(){
 }
 
 function deleteGoal(id){
-  const data=db();
-  const pk=_goalPKey();
-  if(data.goals?.[_goalPeriod]?.[pk]){
-    data.goals[_goalPeriod][pk]=data.goals[_goalPeriod][pk].filter(g=>g.id!==id);
-    dbS(data);renderGoals();renderHome();
-  }
+  const data=db(),l=_goalStore(data,_goalPeriod,_goalPKey()),g=l.find(x=>x.id===id);
+  if(!g||!confirm(`確定刪除「${g.title}」？${(g.completedPeriods||[]).length?'達成的加分和 XP 也會拿掉。':''}`))return;
+  l.splice(l.indexOf(g),1);
+  data._del={...(data._del||{}),['goal:'+id]:Date.now()}; // 帶過來還沒存過的也要記下來，另一台才不會又冒出來
+  dbS(data);renderGoals();renderHome();
 }
 
 const GOAL_XP={w:15,m:50,y:200};
 
-function toggleGoalComplete(id){
+function toggleGoalComplete(id,pk=_goalPKey()){ // pk：補勾剛過完的那一期時才會傳
   const data=db();
-  const pk=_goalPKey();
-  const goals=data.goals?.[_goalPeriod]?.[pk];
-  if(!goals)return;
-  const g=goals.find(x=>x.id===id);
+  const g=_goalStore(data,_goalPeriod,pk).find(x=>x.id===id);
   if(!g)return;
   if(!g.completedPeriods)g.completedPeriods=[];
   const beforeXP=getTotalXP();
@@ -4392,7 +4487,7 @@ function toggleGoalComplete(id){
   }else{
     g.completedPeriods.push(pk);
     g.xpEarned=(g.xpEarned||0)+GOAL_XP[_goalPeriod];
-    const dims=Array.isArray(g.dims)&&g.dims.length?g.dims:[g.dim];
+    const dims=goalDims(g);
     const pts=_goalPeriod==='w'?1:_goalPeriod==='m'?3:7;
     const bonus=dims.length>1?`各 +1分`:` +${pts}分`;
     showToast(`🎯 達成！${dims.map(k=>DIMS.find(d=>d.key===k)?.icon||'').join('')}${bonus} · +${GOAL_XP[_goalPeriod]} XP`);
@@ -4404,8 +4499,7 @@ function toggleGoalComplete(id){
 function _renderGoalRef(elId,period,pKey,dim){
   const el=document.getElementById(elId);
   if(!el)return;
-  const goals=((db().goals||{})[period]||{})[pKey]||[];
-  const dGoals=goals.filter(g=>g.dim===dim);
+  const dGoals=goalsOf(db(),period,pKey).filter(g=>goalDims(g).includes(dim));
   const dimDef=DIMS.find(d=>d.key===dim);
   if(dGoals.length){
     el.innerHTML=`<div style="padding:6px 0 2px">`+dGoals.map(g=>`<div style="font-size:.75rem;color:${dimDef?.color||'#818cf8'};margin-bottom:2px">🎯 ${esc(g.title)}${g.target!=null?` (${esc(g.target)} ${esc(g.unit||'')})`:''}</div>`).join('')+`</div>`;
@@ -4435,7 +4529,17 @@ function _userDoc(){if(!_fs||!_fbUser)return null;return _fs.collection('users')
 
 function _mergeData(local,cloud){
   local=local||{};cloud=cloud||{};
-  const m=(l={},c={})=>({...l,...c});
+  // 成就：解鎖過的兩邊都留（日期取早的），自訂獎勵以後改的為準
+  function badge(l,c){
+    if(!l||!c||typeof l!=='object'||typeof c!=='object')return c||l;
+    const[a,b]=(l._u||0)>(c._u||0)?[c,l]:[l,c],D={...(a.unlockedDates||{})},out={...a,...b}; // b 是比較新的那份
+    Object.entries(b.unlockedDates||{}).forEach(([k,d])=>{if(!D[k]||d<D[k])D[k]=d;});
+    out.unlockedTiers=[...new Set([...(a.unlockedTiers||[]),...(b.unlockedTiers||[])])].sort();
+    out.unlockedDates=D;
+    if(a.customRewards||b.customRewards)out.customRewards={...(a.customRewards||{}),...(b.customRewards||{})};
+    return out;
+  }
+  const badges=(l={},c={})=>{const o={};new Set([...Object.keys(l),...Object.keys(c)]).forEach(k=>{o[k]=badge(l[k],c[k]);});return o;};
   // 刪除墓碑：兩邊聯集，同一筆取較晚時間
   const del={...(local._del||{})};
   Object.entries(cloud._del||{}).forEach(([k,t])=>{if(!(del[k]>=t))del[k]=t;});
@@ -4455,14 +4559,14 @@ function _mergeData(local,cloud){
   function mergeItem(a,b){
     if(!a)return b;if(!b)return a;
     if(a._u||b._u)return (a._u||0)>(b._u||0)?a:b;
-    const out={...a,completedPeriods:[...(a.completedPeriods||[])]};
-    (b.completedPeriods||[]).forEach(p=>{if(!out.completedPeriods.includes(p))out.completedPeriods.push(p);});
-    if((b.xpEarned||0)>(out.xpEarned||0))out.xpEarned=b.xpEarned;
+    const out={...b,completedPeriods:[...(b.completedPeriods||[])]};
+    (a.completedPeriods||[]).forEach(p=>{if(!out.completedPeriods.includes(p))out.completedPeriods.push(p);});
+    if((a.xpEarned||0)>(out.xpEarned||0))out.xpEarned=a.xpEarned;
     return out;
   }
   function mergeList(l=[],c=[],pre){
-    const map={},order=[];
-    [...l,...c].forEach(x=>{if(!x||!x.id)return;if(!map[x.id])order.push(x.id);map[x.id]=mergeItem(map[x.id],x);});
+    const map={},order=[]; // 順序照雲端的，這台才有的接在後面；各用各的順序，兩台會一直互相覆寫
+    [...c,...l].forEach(x=>{if(!x||!x.id)return;if(!map[x.id])order.push(x.id);map[x.id]=mergeItem(x,map[x.id]);});
     return order.map(id=>map[id]).filter(x=>!(del[pre+x.id]&&del[pre+x.id]>=(x._u||0)));
   }
   function mergeGoals(l={},c={}){
@@ -4480,8 +4584,8 @@ function _mergeData(local,cloud){
     monthly:mergeMap('monthly'),
     yearly:mergeMap('yearly'),
     tasks:mergeList(local.tasks,cloud.tasks,'task:'),
-    achievements:m(local.achievements,cloud.achievements),
-    milestones:m(local.milestones,cloud.milestones),
+    achievements:badges(local.achievements,cloud.achievements),
+    milestones:badges(local.milestones,cloud.milestones),
     goals:mergeGoals(local.goals,cloud.goals),
     _del:del,
   };
@@ -4561,7 +4665,8 @@ function _applyMerged(merged){
   renderHome();
   const _av=document.querySelector('.view.active')?.id;
   if(_av==='view-tasks')renderTasks();
-  if(_av==='view-daily')renderDaily();
+  if(_av==='view-daily')renderDaily(true);
+  if(_av==='view-settle')renderSettle();
 }
 
 function _setupRealtimeSync(){
@@ -4681,6 +4786,7 @@ if(!getUserName())showWelcome();
 const _initTab=TABS.includes(window.location.hash.slice(1))?window.location.hash.slice(1):'home';
 go(_initTab);
 applyLang();
+_backUnsaved();
 checkAndSendWeeklyReminder();
 if('serviceWorker' in navigator){
   window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));

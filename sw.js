@@ -1,4 +1,4 @@
-const CACHE = 'life-rpg-v17';
+const CACHE = 'life-rpg-v18';
 const PRECACHE = [
   './',
   './index.html',
@@ -28,7 +28,7 @@ self.addEventListener('fetch', e => {
     e.respondWith(
       caches.match(e.request).then(cached =>
         cached || fetch(e.request).then(res => {
-          if (res.ok) caches.open(CACHE).then(c => c.put(e.request, res.clone()));
+          if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); } // 先複製再存：等快取打開才複製，內容已經被頁面讀走了
           return res;
         })
       )
@@ -55,7 +55,7 @@ self.addEventListener('fetch', e => {
   e.respondWith(
     caches.match(e.request).then(cached =>
       cached || fetch(e.request).then(res => {
-        if (res.ok) caches.open(CACHE).then(c => c.put(e.request, res.clone()));
+        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); } // 先複製再存：等快取打開才複製，內容已經被頁面讀走了
         return res;
       })
     )
