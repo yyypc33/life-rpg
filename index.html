@@ -1906,16 +1906,16 @@ function showLvModal(){
 // ════════════════════════════════
 function r(n){return Math.round(Math.max(0,Math.min(15,n))*10)/10}
 
-// Goal-card completion bonuses: weekly goal +3 (single-dim) or +1 each (multi-dim)
-//                               monthly/yearly goal +2 or +1 each
-function calcGoalBonuses(){
+// 目標卡達成加分：單維度目標 週 +1／月 +3／年 +7；多維度目標各維度 +1
+// 用「被計算的那一週」所屬的週／月／年，不能用今天，否則過去的分數會跟著現在的目標變動
+function calcGoalBonuses(wkey){
   const data=db();
-  const curWk=wk(),curMk=mk(),curYk=yk();
+  const mkey=getMk(wkey),ykey=getYk(wkey);
   const gb={health:0,finance:0,work:0,social:0,mental:0};
   // periodUsed tracks how much bonus each dim has already received from each period,
   // capped at pts — so multiple goals in the same dim+period don't stack beyond the cap.
   const periodUsed={};
-  [['w',curWk,1],['m',curMk,3],['y',curYk,7]].forEach(([period,pKey,pts])=>{
+  [['w',wkey,1],['m',mkey,3],['y',ykey,7]].forEach(([period,pKey,pts])=>{
     const goals=((data.goals||{})[period]?.[pKey]||[]).filter(g=>(g.completedPeriods||[]).includes(pKey));
     goals.forEach(g=>{
       const dims=Array.isArray(g.dims)&&g.dims.length?g.dims:[g.dim].filter(Boolean);
@@ -1953,7 +1953,7 @@ function calcWeek(wkey){
   const M=data.monthly[mkey]||{};
   const Y=data.yearly[ykey]||{};
   const bonus=getTaskBonus(wkey);
-  const goalB=calcGoalBonuses();
+  const goalB=calcGoalBonuses(wkey);
 
   // Finance: new = sum spendAmount vs weeklyBudget; legacy = +1/-1.5 formula
   const weeklyBudget=(Y.monthly_budget||25000)/4;
