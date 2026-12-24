@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Life RPG</title>
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon.svg?2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#2B2A28">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2350,10 +2351,10 @@ function checkAndSendWeeklyReminder(){
   if(pref.lastWeek===curWk)return;
   const data=db();
   if(data.weekly&&data.weekly[curWk])return;
-  const doSend=()=>new Notification('📋 Life RPG 週結算提醒',{body:`本週（${curWk}）還沒結算，花 2 分鐘完成吧 ✨`,icon:'./icon.svg'});
+  const doSend=()=>new Notification('📋 Life RPG 週結算提醒',{body:`本週（${curWk}）還沒結算，花 2 分鐘完成吧 ✨`,icon:'./icon-192.png'});
   if(navigator.serviceWorker?.controller){
     navigator.serviceWorker.ready
-      .then(r=>r.showNotification('📋 Life RPG 週結算提醒',{body:`本週（${curWk}）還沒結算，花 2 分鐘完成吧 ✨`,icon:'./icon.svg',badge:'./icon.svg'}))
+      .then(r=>r.showNotification('📋 Life RPG 週結算提醒',{body:`本週（${curWk}）還沒結算，花 2 分鐘完成吧 ✨`,icon:'./icon-192.png',badge:'./icon.svg'}))
       .catch(()=>doSend());
   }else{doSend();}
   saveNotifPref({...pref,lastWeek:curWk});

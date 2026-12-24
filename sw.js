@@ -1,8 +1,9 @@
-const CACHE = 'life-rpg-v24';
+const CACHE = 'life-rpg-v25';
 const PRECACHE = [
   './',
   './index.html',
-  './new.html'
+  './new.html',
+  './manifest.json' // 圖示的清單：先抓新的，不然瀏覽器可能又拿十分鐘內存的舊的
 ];
 
 let began = 0; // 這一版從什麼時候開始下載

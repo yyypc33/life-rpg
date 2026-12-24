@@ -1,31 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#080c20"/>
-      <stop offset="100%" stop-color="#150d30"/>
-    </linearGradient>
-    <filter id="glow">
-      <feGaussianBlur stdDeviation="4" result="blur"/>
-      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
-    </filter>
-  </defs>
-  <rect width="512" height="512" rx="114" fill="url(#bg)"/>
-  <!-- Grid outer (R=160) -->
-  <polygon points="256,96 408,207 350,385 162,385 104,207"
-           fill="none" stroke="rgba(99,102,241,0.22)" stroke-width="2"/>
-  <!-- Grid mid (R=107) -->
-  <polygon points="256,149 358,223 319,343 193,343 154,223"
-           fill="none" stroke="rgba(99,102,241,0.15)" stroke-width="1.5"/>
-  <!-- Axes -->
-  <line x1="256" y1="256" x2="256" y2="96"  stroke="rgba(99,102,241,0.28)" stroke-width="1.5"/>
-  <line x1="256" y1="256" x2="408" y2="207" stroke="rgba(99,102,241,0.28)" stroke-width="1.5"/>
-  <line x1="256" y1="256" x2="350" y2="385" stroke="rgba(99,102,241,0.28)" stroke-width="1.5"/>
-  <line x1="256" y1="256" x2="162" y2="385" stroke="rgba(99,102,241,0.28)" stroke-width="1.5"/>
-  <line x1="256" y1="256" x2="104" y2="207" stroke="rgba(99,102,241,0.28)" stroke-width="1.5"/>
-  <!-- Data shape (~87% full) -->
-  <polygon points="256,116 389,213 338,369 174,369 123,213"
-           fill="rgba(99,102,241,0.28)" stroke="#818cf8" stroke-width="4"/>
-  <!-- Center -->
-  <circle cx="256" cy="256" r="20" fill="#6366f1" filter="url(#glow)"/>
-  <circle cx="256" cy="256" r="10" fill="#a5b4fc"/>
+  <rect width="512" height="512" rx="114" fill="#2B2A28"/>
+  <polygon points="256.0,185.2 329.5,249.7 288.4,318.2 201.9,348.0 193.0,253.1" fill="#948D85" stroke="#948D85" stroke-width="18" stroke-linejoin="round"/>
+  <polygon points="256.0,89.6 431.0,216.7 364.2,422.4 147.8,422.4 81.0,216.7" fill="none" stroke="#F07A50" stroke-width="54" stroke-linejoin="round"/>
 </svg>

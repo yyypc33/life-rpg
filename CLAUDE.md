@@ -19,7 +19,8 @@ life_rpg/
 ├── life_tracker.html    ← 和 index.html 完全相同（GitHub 自動檢查會比對）
 ├── sw.js                ← Service Worker（cache 版號看檔案第 1 行 `CACHE`）
 ├── manifest.json        ← PWA manifest
-├── icon.svg             ← App 圖示
+├── icon.svg             ← App 圖示：瀏覽器分頁
+├── icon-*.png           ← App 圖示：180 iPhone 主畫面、192 和 512 電腦上裝成 App 和通知、512-full 給會自己裁形狀的系統
 ├── matrix.html          ← 艾森豪任務矩陣（獨立頁，與 Life RPG 資料不合併）
 ├── new.html             ← 只負責轉到首頁（2026-12-24 用過這個網址；離線存著舊首頁的裝置會走到這裡，先不要刪）
 ├── trial.html           ← 試版（資料另外放，不連雲端，有範例可以點）
@@ -41,6 +42,7 @@ life_rpg/
 **有新版時怎麼換上**（v21 上線後使用者一直看到舊的，才改成這樣）：
 - 離線快取先給存著的頁面，再到背景下載新的。頁面打開和切回來時自己問更新時間，比較新就重新載入（`nvCheck()`）；已經在點、開著視窗就等下一次
 - `sw.js` 安裝時一定要 `cache: 'reload'`，不然會把瀏覽器暫存 10 分鐘的舊頁面又存一次
+- **換 App 圖示時，網址也要換**：瀏覽器和裝好的 App 都照網址認圖示，網址一樣就一直是舊的。`index.html` 的 `icon.svg?2` 數字加一、`manifest.json` 的檔名改掉；`sw.js` 安裝時先抓新的 `manifest.json`。iPhone 不吃 SVG，要 180×180 的 PNG，不能有透明的地方；已經放在主畫面的不會自己換
 - v21 以前的頁面不會自己問，v22 的 `sw.js` 接手時會幫它重開一次。一直開著沒關的，要整個關掉再打開
 
 **trial.html**（2026-12-23 起）：讀得到同一個瀏覽器裡的正式資料，但所有寫入都放在 `trial:` 開頭的另一份，不連 Firebase、不註冊 Service Worker。畫面和規則同正式版，多了「換情境」和範例資料。
