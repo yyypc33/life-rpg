@@ -2,7 +2,7 @@
 
 ## 這是什麼
 
-YU 的個人成長量化追蹤器。概念是個人 RPG 角色成長系統：用五個維度的雷達圖可視化生活進步，有日/週/月/年任務、XP 等級、獎懲機制。
+個人成長量化追蹤器。概念是個人 RPG 角色成長系統：用五個維度的雷達圖可視化生活進步，有日/週/月/年任務、XP 等級、獎懲機制。
 
 **核心設計原則：**
 - 每次互動不超過 90 秒（阻力最低）
@@ -21,13 +21,23 @@ life_rpg/
 ├── manifest.json        ← PWA manifest
 ├── icon.svg             ← App 圖示
 ├── matrix.html          ← 艾森豪任務矩陣（獨立頁，與 Life RPG 資料不合併）
-├── trial.html           ← 新介面試版（2026-12-23，五頁都換了新介面；決定採用或放棄後就刪）
+├── new.html             ← 正式版的新外觀（2026-12-24 起；和原本的外觀同一份資料、一起同步）
+├── trial.html           ← 新外觀的試版（資料另外放，不連雲端，有範例可以點）
 └── CLAUDE.md            ← 本文件
 ```
 
 **matrix.html**（2026-11-24 起）：Google 登入，共用 Firebase 專案 `life-rpg-ypc`，資料存 Firestore `matrix/{uid}`（`tasks/`、`notes/` 子集合；心得分開存，方便之後只分享部分）。Q1–Q3 未完成最多 3 項、Q4 不限；有完成紀錄＋心得。長期習慣不放矩陣，放 Life RPG 打卡。規則需允許 `matrix/{uid}/**` 本人讀寫。
 
-**trial.html**（2026-12-23 起）：讀得到同一個瀏覽器裡的正式資料，但所有寫入都放在 `trial:` 開頭的另一份，不連 Firebase、不註冊 Service Worker。週分數、XP 的算法和正式版相同；換日（凌晨 4 點）、成就（漏幾天不歸零）、連勝週（記太少的那週跳過）、低分週的算法不同，等級在 Lv.10 之後每 1,000 XP 再一級，對照表在下面那個 README。多了四個資料欄位，搬進正式版時要一起帶：目標的 `now`（目前做到多少）和 `linkedDaily`（進度照每日的哪一項算，`goalsOf()` 帶到下一期時也要帶），成就／里程碑的 `claimed`（哪天領了獎勵），里程碑的 `customRewards`。它是由 `life_tracker.html` 組出來的，不要直接改；來源、組裝腳本和測試在 `ypc_agent/personal/2026-12_LifeRPG試版/`（用法看那裡的 README.md）。
+**new.html**（2026-12-24 起）：正式版的另一個外觀，讀寫同一份 `life_rpg_yu3`、同一套計分和同步程式。首頁左上「✨ 換新外觀」換過去，新外觀的設定裡「換回原本的外觀」換回來。
+- **new.html 和 trial.html 都是由 `life_tracker.html` 組出來的，不要直接改。改了 `life_tracker.html` 的計分、存檔、同步，兩個都要重新組**，不然兩個外觀會用不同的算法讀寫同一份資料
+- 選了哪一個記在 `life_rpg_ui`（`new`）。`index.html` 最前面的 `<script data-ui>` 看到就直接轉到 new.html，網址尾巴（`#daily`）照帶；連續三次沒打開成功（`life_rpg_ui_try`）就自己留在原本的外觀，並說一聲
+- 和原本的外觀不同的：今天的點了就存；換日是凌晨 4 點；成就漏幾天不歸零；連勝週跳過記太少的那週；低分週先補估沒記的日子；Lv.10 之後每 1,000 XP 再一級；每記 7 天有一個「發現」；只有中文。週分數、XP 的算法相同
+- 多用的欄位：目標的 `now`（目前做到多少）、`linkedDaily`（進度照每日的哪一項算），成就／里程碑的 `claimed`（哪天領了獎勵），里程碑的 `customRewards`。原本的外觀不顯示，但會留著
+- 只有新外觀用的鍵：`life_rpg_draft`（還沒存的內容）、`life_rpg_seen`（看過幾個發現）、`life_rpg_lv_seen`、`life_rpg_remind`、`life_rpg_cloud`（這台登入過，突然登出時才提醒）
+
+**trial.html**（2026-12-23 起）：讀得到同一個瀏覽器裡的正式資料，但所有寫入都放在 `trial:` 開頭的另一份，不連 Firebase、不註冊 Service Worker。畫面和規則同 new.html，多了「換情境」和範例資料。
+
+組裝腳本、畫面的原始檔、測試都不在這個 repo。
 
 資料存在瀏覽器 `localStorage`（key: `life_rpg_yu3`）；登入 Google 後即時同步到 Firestore `users/{uid}/data/main`（專案 `life-rpg-ypc`），沒登入就只在本機。  
 通知偏好設定存在 `localStorage`（key: `life_rpg_notif`）。
@@ -149,6 +159,9 @@ life_rpg/
 
 每個維度的任務加成最多 +3；維度總分上限 15。
 
+- **加在哪幾週**：週任務加在做完的那週；月任務加在那個月的每一週（跨月看星期四）；**年任務只加在做完的那一週**（2026-12-24 起，以前是今年每一週都加）。記在任務的 `doneWk`：`{"2026": "2026-W52"}`，因為年任務每年沿用
+- 年任務以前做完、沒記是哪一週的：跟著每日打卡算的，看哪一天做滿次數；其他用最後修改時間推，不會晚過那年最後一週。和年目標一樣會自己補上、不動 `_u`
+
 - 跟著每日打卡算的任務（`linkedDaily`＋`target`）會自動完成。補記以前的日子，會回頭重算那一期：只加分，不給 XP。
 - 刪掉以前完成過的任務：標上 `ended`，之後不再出現，以前的分數和 XP 都留著。只在這一期完成過的，才整個拿掉。
 
@@ -173,7 +186,7 @@ life_rpg/
 ## XP 等級系統
 
 XP 主要來源：**每天完成每日紀錄 +10**（僅首次儲存、非補填）。  
-任務完成時也給 XP（依頻率 × 難度，見上表）。
+任務完成時也給 XP（依頻率 × 難度，見上表），取消就收回；以前那一期才取消的，留下的不超過做過的次數（`_undoTaskXP()`）。
 
 | XP 閾值 | 等級 | 稱號 |
 |---------|------|------|
@@ -317,7 +330,8 @@ XP 主要來源：**每天完成每日紀錄 +10**（僅首次儲存、非補填
 - **每日、週、月紀錄一題一題合併**：哪些欄位算同一題列在 `_Q`，每題最後改的時間記在 `_t`（逗號字串，照 `_Q` 的順序，空的＝和 `_u` 一樣）。新增欄位要加進 `_Q`，而且只能加在最後面，`_t` 是靠位置對應的。兩邊都沒有 `_t`（v19 以前存的）就整筆取較新的
 - 任務、目標、年度設定整筆取較新的；成就取兩邊的聯集；任務和目標的順序照雲端
 - **表單存檔只寫自己動過的題目**（`_onlyMine()`，和載入時的 `_dBase`、`_wBase`、`_mBase` 比）：另一台或另一個分頁中途存過的，才不會被舊畫面蓋掉
-- 上傳（`_pushToCloud()`）：存檔 1.5 秒後傳，傳完和現在的再合併一次；切到背景時還沒傳的馬上傳；傳失敗 30 秒後再試，之後越等越久（最多半小時）
+- **雲端那份超過 3 萬筆索引時會打包**（Firestore 一份文件最多 40,000 筆，每個欄位 2 筆；每天都記大約兩年多就滿）：`_toCloud()` 把 12 個月以前的每日紀錄一個月包成一段文字，放 `dailyPack`；讀回來先用 `_fromCloud()` 解開再合併。本機的格式不變。資料少的時候和以前完全一樣。包了以後的上限是文件大小 1 MiB，大約 6–14 年
+- 上傳（`_pushToCloud()`）：內容有變才存、才傳；存檔 1.5 秒後傳，傳完和現在的再合併一次；切到背景時還沒傳的馬上傳；傳失敗 30 秒後再試，之後越等越久（最多半小時）
 - 同一台開兩個分頁：另一個分頁存了，`storage` 事件會重畫，打到一半的不動
 - `_mergeData()` 只留固定的幾個最外層欄位，新功能的資料要放在既有的項目裡。只讀不改的計算用 `dbRO()`（共用同一份），要改資料才用 `db()`
 
@@ -376,14 +390,10 @@ XP 主要來源：**每天完成每日紀錄 +10**（僅首次儲存、非補填
 
 ## 繼續開發的方法
 
-**在 Claude Code 中開啟專案：**
-```bash
-cd /Users/ypc25383230/Desktop/ypc_agent/personal/life_rpg
-```
-
 **部署（GitHub Pages）：**
 - 主程式：`life_tracker.html`
 - 每次修改後執行：`cp life_tracker.html index.html`
+- 計分、存檔、同步有改：重新組 `new.html` 和 `trial.html`
 - 若 HTML 有更新，同步 bump `sw.js` 的 `CACHE` 版本號（如 v3 → v4）
 - GitHub Pages URL：`https://yyypc33.github.io/life-rpg/`
 
@@ -391,9 +401,10 @@ cd /Users/ypc25383230/Desktop/ypc_agent/personal/life_rpg
 - [ ] `cp life_tracker.html index.html` 已執行
 - [ ] 兩個檔案都進入 commit
 - [ ] 如果改了 cache 內容 → SW 版號遞增
-- [ ] 自動檢查：`ypc_agent/personal/2026-12_LifeRPG試版/測試工具/` 的 official.js（73 項）、rules.js（計分和成就的 5 條規則，33 項）、travel.js（逐日走過跨年）、cloud.js（兩台裝置、兩個分頁、斷線、上傳途中又改，31 題）、typing.js（打到一半時別處更新）、text.js 和 layout.js（很長的字、版面有沒有跑掉）、monkey.js（亂點）、words.js（錯字與看不清楚的字）、offline.js、speed.js，和 `模擬/` 的 same.js（分數有沒有被動到）、score.js（照這份文件的規則另外算一次對答案）、tz.js（各國時區）、merge.js、sync.js、goalwk.js、fields.js、skew.js（兩台同步的亂數測試，skew 是手機時間亂跳）；用法看那裡的 README.md
+- [ ] `上線前檢查.py` 全過（兩個外觀是不是用現在的主程式組的、版號、語法、有沒有夾帶個人資料）
+- [ ] 自動檢查（測試工具不在這個 repo）：official.js（73 項）、rules.js（計分和成就的規則，53 項）、newlook.js（兩個外觀換來換去、一起同步，27 項）、travel.js（逐日走過跨年）、cloud.js（兩台裝置、兩個分頁、斷線、上傳途中又改、三年份的資料，32 題）、typing.js（打到一半時別處更新）、text.js 和 layout.js（很長的字、版面有沒有跑掉）、monkey.js（亂點）、words.js（錯字與看不清楚的字）、offline.js、speed.js，和 `模擬/` 的 same.js（分數有沒有被動到）、score.js（照這份文件的規則另外算一次對答案）、pack.js（雲端打包後解開一字不差）、tz.js（各國時區）、merge.js、sync.js、goalwk.js、fields.js、skew.js（兩台同步的亂數測試，skew 是手機時間亂跳）
+- [ ] 兩台同步用真的 Firebase 元件跑過（emu.py、emu.js，11 種情況：本機的 Firestore 模擬伺服器，不碰真的雲端）
 - [ ] 用 Playwright `browser_snapshot` 或截圖確認視覺正確
-  - 本機開啟方式：`mcp__playwright__browser_navigate` → `file:///Users/ypc25383230/Desktop/ypc_agent/personal/life_rpg/life_tracker.html`
 
 **測試方法：**
 直接雙擊 `life_tracker.html` 用瀏覽器開啟即可。Safari 或 Chrome 皆可。

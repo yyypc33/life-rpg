@@ -1,7 +1,8 @@
-const CACHE = 'life-rpg-v20';
+const CACHE = 'life-rpg-v21';
 const PRECACHE = [
   './',
   './index.html',
+  './new.html',
   'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js'
 ];
 

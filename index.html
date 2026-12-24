@@ -2,6 +2,15 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
+<script data-ui>// 這台選了新外觀（new.html）：直接轉過去，網址尾巴（#daily）照帶。連續三次都沒打開成功，就留在這裡，不會卡住
+try{
+  const L=localStorage,K='life_rpg_ui',n=+L.getItem(K+'_try')||0;
+  if(L.getItem(K)==='new'){
+    if(n<3){L.setItem(K+'_try',n+1);window.stop();location.replace('new.html'+location.hash);}
+    else{L.removeItem(K);L.removeItem(K+'_try');window._uiBack=true;}
+  }
+}catch{}
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
 <title>Life RPG</title>
 <link rel="manifest" href="manifest.json">
@@ -561,6 +570,7 @@ body.theme-zen .ni:not(.active) .ni-lbl{color:rgba(255,255,255,.6)}
     <div>
       <div class="hdr-title"><span id="hdrName">—</span>'s Life RPG <span onclick="editUserName()" style="font-size:.75rem;opacity:.5;cursor:pointer;font-weight:400">✏️</span></div>
       <div class="hdr-sub" id="hWk">—</div>
+      <div class="hdr-lv" id="uiBtn" data-i18n="ui_new" onclick="useNewLook()" style="display:inline-block;margin-top:8px">✨ 換新外觀</div>
     </div>
     <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">
       <div class="hdr-lv" id="hLv" onclick="showLvModal()">Lv.1 新手</div>
@@ -1289,7 +1299,7 @@ const LANG_KEY='life_rpg_lang';
 let _lang=(()=>{try{return localStorage.getItem(LANG_KEY)||'zh';}catch(e){return'zh';}})();
 const STRINGS={
   zh:{
-    nav_home:'首頁',nav_daily:'每日',nav_tasks:'任務',nav_settle:'結算',nav_history:'歷史',
+    ui_new:'✨ 換新外觀',nav_home:'首頁',nav_daily:'每日',nav_tasks:'任務',nav_settle:'結算',nav_history:'歷史',
     stat_week:'本週總分',stat_xp:'總 XP',stat_streak:'連勝週數',
     sync_login:'☁️ 點擊登入，啟用雲端同步',
     theme_auto:'⚙️ 自動',theme_zen:'🌙 深',theme_warm:'☀️ 淺',
@@ -1421,7 +1431,7 @@ const STRINGS={
     reward_cur_t:'⏳ 本週進行中',reward_cur_d:'繼續記錄，週日結算後看成果',
   },
   en:{
-    nav_home:'Home',nav_daily:'Daily',nav_tasks:'Tasks',nav_settle:'Settle',nav_history:'History',
+    ui_new:'✨ New look (Chinese)',nav_home:'Home',nav_daily:'Daily',nav_tasks:'Tasks',nav_settle:'Settle',nav_history:'History',
     stat_week:'Week Score',stat_xp:'Total XP',stat_streak:'Win Streak',
     sync_login:'☁️ Sign in to enable cloud sync',
     theme_auto:'⚙️ Auto',theme_zen:'🌙 Dark',theme_warm:'☀️ Light',
@@ -1587,6 +1597,12 @@ function _buildWelcomeBoxHTML(name,budget){
     </div>
     <button class="welcome-btn" onclick="confirmWelcomeName()">${_T('w_start')}</button>`;
 }
+// 換成新外觀：紀錄是同一份，隨時可以在那邊的設定換回來。有還沒存的內容就先帶過去存，不然換過去會看不到
+function useNewLook(){
+  const d=dailyDirty(),w=_wDirty(),m=_mDirty();
+  if(d||w||m){if(!d)curST=w?'w':'m';go(d?'daily':'settle');showToast(_lang==='en'?'Save this first, then switch':'📝 這裡還沒存，先存再換');return;}
+  location.replace('new.html');
+}
 function setLang(l){
   _lang=l;
   try{localStorage.setItem(LANG_KEY,l);}catch(e){}
@@ -1708,7 +1724,7 @@ function _stamp(prev,d){
   stampList(goalList(prev.goals),goalList(d.goals),'goal:');
   return d;
 }
-function dbS(d){localStorage.setItem(SK,JSON.stringify(_stamp(db(),d)));_scheduleSyncToCloud();}
+function dbS(d){const s=JSON.stringify(_stamp(db(),d));if(s===localStorage.getItem(SK))return;localStorage.setItem(SK,s);_scheduleSyncToCloud();} // 沒有變就不用再存、再傳
 
 // ════════════════════════════════
 // DATE HELPERS
@@ -1803,12 +1819,12 @@ function getPeriodKey(freq,d){
 function getTaskBonus(wkey){
   const data=dbRO();
   const tasks=data.tasks||[];
-  const mkey=getMk(wkey),ykey=getYk(wkey);
+  const mkey=getMk(wkey);
   const bonus={health:0,finance:0,work:0,social:0,mental:0};
-  tasks.forEach(t=>{
-    const pkey=t.frequency==='weekly'?wkey:t.frequency==='monthly'?mkey:ykey;
-    if((t.completedPeriods||[]).includes(pkey)){
-      const pts=taskPtsPerDim(t.dimensions);
+  tasks.forEach(t=>{ // 月任務加在那個月的每一週，年任務只加在做完那週
+    const n=(t.completedPeriods||[]).filter(p=>t.frequency==='weekly'?p===wkey:t.frequency==='monthly'?p===mkey:_yTaskWk(t,p,data.daily)===wkey).length;
+    if(n){
+      const pts=n*taskPtsPerDim(t.dimensions);
       t.dimensions.forEach(d=>{if(bonus[d]!==undefined)bonus[d]=Math.min(bonus[d]+pts,3)});
     }
   });
@@ -1828,19 +1844,19 @@ function getTotalXP(){
 function cumulativeXPAt(wkey){
   const data=dbRO();
   const lastDay=wDays(wkey)[6];
-  const mkey=getMk(wkey),ykey=getYk(wkey);
+  const mkey=getMk(wkey);
   const dailyXP=Object.entries(data.daily||{}).filter(([d])=>d<=lastDay).reduce((s,[,l])=>s+(l.xp||0),0);
   const weeklyXP=Object.entries(data.weekly||{}).filter(([w])=>w<=wkey).reduce((s,[,v])=>s+(v.xp||0),0);
   const monthlyXP=Object.entries(data.monthly||{}).filter(([m])=>m<=mkey).reduce((s,[,v])=>s+(v.xp||0),0);
   const taskXP=(data.tasks||[]).reduce((sum,t)=>{
     const xpPer=taskXPVal(t.frequency,t.difficulty||'medium');
-    const count=(t.completedPeriods||[]).filter(p=>t.frequency==='weekly'?p<=wkey:t.frequency==='monthly'?p<=mkey:p<=ykey).length;
+    const count=(t.completedPeriods||[]).filter(p=>t.frequency==='weekly'?p<=wkey:t.frequency==='monthly'?p<=mkey:_yTaskWk(t,p,data.daily)<=wkey).length;
     return sum+Math.min(count*xpPer,t.xpEarned||0); // 補勾的不給 XP，最多就是真的拿到的
   },0);
   const goalXP=Object.entries(data.goals||{}).reduce((sum,[period,periods])=>
     sum+Object.entries(periods).reduce((s2,[pKey,goals])=>{
-      const inRange=period==='w'?pKey<=wkey:period==='m'?pKey<=mkey:pKey<=ykey;
-      return s2+(inRange?goals.reduce((s3,g)=>s3+(g.xpEarned||0),0):0);
+      const inRange=g=>period==='w'?pKey<=wkey:period==='m'?pKey<=mkey:_yGoalWk(g)<=wkey;
+      return s2+goals.reduce((s3,g)=>s3+(inRange(g)?g.xpEarned||0:0),0);
     },0),0);
   return dailyXP+weeklyXP+monthlyXP+taskXP+goalXP;
 }
@@ -1877,7 +1893,7 @@ function showConceptModal(type){
 ${row('週任務完成：簡單/中/難','10 / 20 / 35 XP',ac.a)}
 ${row('月任務完成：簡單/中/難','25 / 50 / 88 XP',ac.a)}
 ${row('年任務完成：簡單/中/難','75 / 150 / 263 XP',ac.a)}
-<div style="font-size:.75rem;color:#94a3b8;margin-top:8px;line-height:1.6">完成任務也會加在雷達圖上：算在一項 +1.5 分，兩項各 +1，三項以上各 +0.7；每項每週最多 +3。</div>
+<div style="font-size:.75rem;color:#94a3b8;margin-top:8px;line-height:1.6">完成任務也會加在雷達圖上：算在一項 +1.5 分，兩項各 +1，三項以上各 +0.7；每項每週最多 +3。年任務只加在做完那週。</div>
 <hr style="border:none;border-top:1px solid rgba(255,255,255,.08);margin:14px 0">
 <div style="font-size:.78rem;font-weight:700;color:${ac.a};margin-bottom:8px">任務 vs 目標的差別</div>
 <div style="font-size:.78rem;color:#94a3b8;line-height:1.7">
@@ -1965,16 +1981,27 @@ function showLvModal(){
 function r(n){return Math.round(Math.max(0,Math.min(15,n))*10)/10}
 
 // 目標卡達成加分：單維度目標 週 +1／月 +3／年 +7；多維度目標各維度 +1
-// 年目標只加在打勾的那一週（doneWk），不是整年每一週都加。2026-12-24 以前勾的沒記是哪一週，用最後修改的時間推；連時間都沒有的，是 10/19 開始記時間以前勾的
-const _yGoalWk=g=>g.doneWk||(g._u?wk(new Date(g._u)):'2026-W42');
+// 年目標、年任務只加在做完的那一週（doneWk），不是整年每一週都加。2026-12-24 以前勾的沒記是哪一週，用最後修改的時間推；連時間都沒有的，是 10/19 開始記時間以前勾的
+const _uWk=x=>x._u?wk(new Date(x._u)):'2026-W42';
+const _yGoalWk=g=>g.doneWk||_uWk(g);
 const _withWk=(g,y)=>!g.doneWk&&(g.completedPeriods||[]).includes(y)?{...g,doneWk:_yGoalWk(g)}:g; // 推出來就存好，之後改目標的內容，加分才不會跟著跑到別週
-function _fixYearGoals(data){
-  const Y=(data.goals||{}).y||{};let n=0;
-  Object.keys(Y).forEach(y=>{Y[y]=(Y[y]||[]).map(g=>{const x=_withWk(g,y);if(x!==g)n++;return x;});});
+// 年任務每年沿用，所以 doneWk 是 {年:週}。跟著每日算的＝做滿次數那天所在的週；其他用推的，不會晚過那年最後一週（年任務不能補勾去年的）
+const _linkHit=(t,log)=>!!log&&(t.linkedDaily==='fried'?log.fried===false:!!log[t.linkedDaily]);
+function _linkWk(t,y,daily){const d=Object.keys(daily||{}).filter(k=>k.startsWith(y)&&_linkHit(t,daily[k])).sort()[t.target-1];return d?wk(new Date(d+'T12:00:00')):'';}
+const _yTaskWk=(t,y,daily)=>(t.doneWk||{})[y]||(t.linkedDaily&&_linkWk(t,y,daily))||[_uWk(t),wk(new Date(y+'-12-28T12:00:00'))].sort()[0];
+function _taskWithWk(t,daily){
+  const miss=t.frequency==='yearly'?(t.completedPeriods||[]).filter(y=>!(t.doneWk||{})[y]):[];
+  return miss.length?{...t,doneWk:{...t.doneWk,...Object.fromEntries(miss.map(y=>[y,_yTaskWk(t,y,daily)]))}}:t;
+}
+function _setTaskWk(t,y,w){if(t.frequency!=='yearly')return;t.doneWk={...t.doneWk};if(w)t.doneWk[y]=w;else delete t.doneWk[y];} // 做完時記下是哪一週，取消就拿掉
+function _fixDoneWk(data){
+  const Y=(data.goals||{}).y||{};let n=0;const did=(x,z)=>{if(z!==x)n++;return z;};
+  Object.keys(Y).forEach(y=>{Y[y]=(Y[y]||[]).map(g=>did(g,_withWk(g,y)));});
+  data.tasks=(data.tasks||[]).map(t=>did(t,_taskWithWk(t,data.daily)));
   return n;
 }
 // 補這個欄位不算修改，所以不用 dbS（會蓋上新的 _u）：不然很久沒開的裝置，會蓋掉別台後來改的、把別台刪掉的又帶回來
-function _saveGoalWk(){const data=db();if(_fixYearGoals(data))localStorage.setItem(SK,JSON.stringify(data));}
+function _saveDoneWk(){const data=db();if(_fixDoneWk(data))localStorage.setItem(SK,JSON.stringify(data));}
 // 用「被計算的那一週」所屬的週／月／年，不能用今天，否則過去的分數會跟著現在的目標變動
 function calcGoalBonuses(wkey){
   const data=dbRO();
@@ -2928,6 +2955,8 @@ function submitTask(){
   renderTasks();showToast(`✅ 任務已新增：${title}`);
 }
 
+// 取消打勾：這一期的扣一次；以前那一期（開著放過週一才取消）不知道當時有沒有給，留下的不超過做過的次數
+function _undoTaskXP(t,isCurrent){const xp=taskXPVal(t.frequency,t.difficulty||'medium'),e=t.xpEarned||0;t.xpEarned=isCurrent?Math.max(0,e-xp):Math.min(e,(t.completedPeriods||[]).length*xp);}
 function completeTask(id,pkey){
   const data=db();const t=(data.tasks||[]).find(x=>x.id===id);if(!t)return;
   if(!pkey)pkey=getPeriodKey(t.frequency);
@@ -2935,7 +2964,8 @@ function completeTask(id,pkey){
   if((t.completedPeriods||[]).includes(pkey)){
     // Uncomplete
     t.completedPeriods=t.completedPeriods.filter(p=>p!==pkey);
-    if(isCurrent)t.xpEarned=Math.max(0,(t.xpEarned||0)-taskXPVal(t.frequency,t.difficulty||'medium'));
+    _undoTaskXP(t,isCurrent);
+    _setTaskWk(t,pkey);
     dbS(data);renderTasks();renderHome();
     showToast(`↩️ 已取消完成：${t.title}`);
   } else {
@@ -2944,10 +2974,11 @@ function completeTask(id,pkey){
     t.completedPeriods.push(pkey);
     const xpGain=taskXPVal(t.frequency,t.difficulty||'medium');
     if(isCurrent)t.xpEarned=(t.xpEarned||0)+xpGain;
+    _setTaskWk(t,pkey,wk());
     dbS(data);renderTasks();renderHome();
     const pts=taskPtsPerDim(t.dimensions);
     const dimIcons=t.dimensions.map(d=>DIMS.find(x=>x.key===d)?.icon||'').join('');
-    showToast(isCurrent?`🎉 ${t.title}！${dimIcons} 各 +${pts}分 · +${xpGain} XP`:`✅ ${t.title}（${_lang==='en'?'retro, no XP':'補完，不計 XP'}）${dimIcons} 各 +${pts}分`);
+    showToast(isCurrent?`🎉 ${t.title}！${dimIcons} ${t.frequency==='yearly'?'這週':''}各 +${pts}分 · +${xpGain} XP`:`✅ ${t.title}（${_lang==='en'?'retro, no XP':'補完，不計 XP'}）${dimIcons} 各 +${pts}分`);
   }
 }
 
@@ -2965,25 +2996,26 @@ function tickTask(id,pkey,newCount){
     if(!t.completedPeriods)t.completedPeriods=[];
     if(!t.completedPeriods.includes(pkey))t.completedPeriods.push(pkey);
     if(isCurrent)t.xpEarned=(t.xpEarned||0)+taskXPVal(t.frequency,t.difficulty||'medium');
+    _setTaskWk(t,pkey,wk());
   }else if(!isComplete&&wasComplete){
     t.completedPeriods=(t.completedPeriods||[]).filter(p=>p!==pkey);
-    if(isCurrent)t.xpEarned=Math.max(0,(t.xpEarned||0)-taskXPVal(t.frequency,t.difficulty||'medium'));
+    _undoTaskXP(t,isCurrent);
+    _setTaskWk(t,pkey);
   }
   dbS(data);renderTasks();renderHome();
   if(isComplete&&!wasComplete){
     const pts=taskPtsPerDim(t.dimensions);
     const dimIcons=t.dimensions.map(d=>DIMS.find(x=>x.key===d)?.icon||'').join('');
-    showToast(isCurrent?`🎉 ${t.title}！${dimIcons} 各 +${pts}分 · +${taskXPVal(t.frequency,t.difficulty||'medium')} XP`:`✅ ${t.title}（${_lang==='en'?'retro, no XP':'補完，不計 XP'}）${dimIcons} 各 +${pts}分`);
+    showToast(isCurrent?`🎉 ${t.title}！${dimIcons} ${t.frequency==='yearly'?'這週':''}各 +${pts}分 · +${taskXPVal(t.frequency,t.difficulty||'medium')} XP`:`✅ ${t.title}（${_lang==='en'?'retro, no XP':'補完，不計 XP'}）${dimIcons} 各 +${pts}分`);
   }
 }
 
 function computeLinkedCount(t,pkey,data){
-  const field=t.linkedDaily;
   let days;
   if(t.frequency==='weekly'){days=wDays(pkey);}
   else if(t.frequency==='monthly'){const[yr,mo]=pkey.split('-').map(Number);days=Object.keys(data.daily||{}).filter(d=>{const p=d.split('-').map(Number);return p[0]===yr&&p[1]===mo;});}
   else{days=Object.keys(data.daily||{}).filter(d=>d.startsWith(pkey));}
-  return days.filter(d=>{const log=data.daily[d];if(!log)return false;return field==='fried'?log.fried===false:!!log[field];}).length;
+  return days.filter(d=>_linkHit(t,data.daily[d])).length;
 }
 
 // day＝剛存的是哪一天：除了現在這一期，也重算那天所屬的那一期（補的只加分，不給 XP）
@@ -2996,15 +3028,16 @@ function syncLinkedTasks(data,day=dk()){
     [...new Set([cur,getPeriodKey(t.frequency,at)])].forEach(pkey=>{
       if(pkey<from)return; // 還沒有這個任務的時候
       const count=computeLinkedCount(t,pkey,data),had=(t.completedPeriods||[]).includes(pkey),done=count>=t.target;
+      const w=done&&t.frequency==='yearly'?_linkWk(t,pkey,data.daily):''; // 改了以前的日子，做滿的那天可能換到別週
       if(!t.completionCounts)t.completionCounts={};
-      if((t.completionCounts[pkey]||0)===count&&(pkey!==cur||had===done))return;
-      t.completionCounts[pkey]=count;changed=true;
+      if((t.completionCounts[pkey]||0)===count&&(pkey!==cur||had===done)&&!(had&&w&&(t.doneWk||{})[pkey]!==w))return;
+      t.completionCounts[pkey]=count;changed=true;_setTaskWk(t,pkey,w);
       if(done&&!had){
         t.completedPeriods=[...(t.completedPeriods||[]),pkey];
         if(pkey===cur)t.xpEarned=(t.xpEarned||0)+xp;
       }else if(!done&&had){
         t.completedPeriods=t.completedPeriods.filter(p=>p!==pkey);
-        t.xpEarned=pkey===cur?Math.max(0,(t.xpEarned||0)-xp):Math.min(t.xpEarned||0,t.completedPeriods.length*xp);
+        _undoTaskXP(t,pkey===cur);
       }
     });
   });
@@ -4056,7 +4089,7 @@ function importBackup(e){
       const msg=`確定匯入這份備份？\n\n每日紀錄：${days.length} 天（${dr}）\n任務數量：${(data.tasks||[]).length} 個\n\n匯入後現有資料將被完整覆蓋，無法還原。`;
       if(!confirm(msg))return;
       const normalized={daily:{},weekly:{},monthly:{},yearly:{},tasks:[],...data};
-      _fixYearGoals(normalized);
+      _fixDoneWk(normalized);
       dbS(normalized);renderHome();renderHistory();
       showToast('✅ 備份還原成功');
     }catch{showToast('❌ 匯入失敗：檔案格式不符');}
@@ -4209,7 +4242,7 @@ function editUserName(){
   if(changed)dbS(data);
 })();
 
-_saveGoalWk();
+_saveDoneWk();
 
 // Migrate daily XP: any non-retroactive record with xp < 10 → 10
 (function migrateDailyXP(){
@@ -4384,7 +4417,7 @@ function goalsOf(data,p,pk){
   let k=pk;
   for(let i=0;i<({w:4,m:3}[p]||0);i++){
     k=p==='w'?prevWk(k):prevMk(k);
-    if(G[k])return G[k].map(g=>({id:String(g.id).split('@')[0]+'@'+pk,title:g.title,dim:g.dim,dims:[...goalDims(g)],target:g.target??null,unit:g.unit||'',completedPeriods:[],xpEarned:0}));
+    if(G[k])return G[k].map(g=>({id:String(g.id).split('@')[0]+'@'+pk,title:g.title,dim:g.dim,dims:[...goalDims(g)],target:g.target??null,unit:g.unit||'',...(g.linkedDaily===undefined?{}:{linkedDaily:g.linkedDaily}),completedPeriods:[],xpEarned:0}));
   }
   return[];
 }
@@ -4574,6 +4607,28 @@ try{
 
 function _userDoc(){if(!_fs||!_fbUser)return null;return _fs.collection('users').doc(_fbUser.uid).collection('data').doc('main');}
 
+// 雲端一份文件最多 40,000 筆索引（每個欄位 2 筆），每天都記大約兩年多就滿，滿了就不能同步。所以超過 _packAt 筆時，12 個月以前的每日紀錄
+// 上傳前一個月包成一段文字，放在 dailyPack；最近的照原樣。讀回來先解開再合併、再比較，本機和其他程式看到的都和以前一樣
+let _packAt=3e4;
+const _idx=v=>v===null||typeof v!=='object'?2:Array.isArray(v)?v.length:Object.values(v).reduce((n,x)=>n+_idx(x),2); // 大約幾筆索引
+function _packDays(o){ // {日期:紀錄} → 文字：欄位名稱一樣的日子共用一份名稱，每天只存答案
+  const K=[],at={},rows=Object.keys(o).sort().map(d=>{const k=Object.keys(o[d]).sort(),s=JSON.stringify(k);if(!(s in at))at[s]=K.push(k)-1;return[d,at[s],...k.map(x=>o[d][x])];});
+  return JSON.stringify([K,rows]);
+}
+function _openDays(s){const[K,rows]=JSON.parse(s);return Object.fromEntries(rows.map(([d,i,...v])=>[d,Object.fromEntries(K[i].map((k,j)=>[k,v[j]]))]));}
+function _toCloud(d){
+  if(_idx(d)<_packAt)return d;
+  const t=new Date(),cut=mk(new Date(t.getFullYear()-1,t.getMonth(),1)),daily={},old={},dailyPack={};
+  Object.entries(d.daily||{}).forEach(([k,r])=>{const m=k.slice(0,7);if(r&&m<cut)(old[m]=old[m]||{})[k]=r;else daily[k]=r;});
+  Object.keys(old).forEach(m=>{dailyPack[m]=_packDays(old[m]);});
+  return{...d,daily,dailyPack};
+}
+function _fromCloud(c){
+  if(!c||!c.dailyPack)return c;
+  const{dailyPack,...d}=c;
+  return{...d,daily:Object.assign({},...Object.values(dailyPack).map(_openDays),c.daily)};
+}
+
 function _mergeData(local,cloud){
   local=local||{};cloud=cloud||{};
   // 成就：解鎖過的兩邊都留（日期取早的），自訂獎勵以後改的為準
@@ -4633,12 +4688,13 @@ function _mergeData(local,cloud){
     });
     return out;
   }
+  const daily=mergeMap('daily');
   return{
-    daily:mergeMap('daily'),
+    daily,
     weekly:mergeMap('weekly'),
     monthly:mergeMap('monthly'),
     yearly:mergeMap('yearly'),
-    tasks:mergeList(local.tasks,cloud.tasks,'task:'),
+    tasks:mergeList(local.tasks,cloud.tasks,'task:').map(t=>_taskWithWk(t,daily)),
     achievements:badges(local.achievements,cloud.achievements),
     milestones:badges(local.milestones,cloud.milestones),
     goals:mergeGoals(local.goals,cloud.goals),
@@ -4707,8 +4763,8 @@ async function _pushToCloud(){
     const ref=_userDoc();
     const merged=await _fs.runTransaction(async tx=>{
       const snap=await tx.get(ref);
-      const m=JSON.parse(JSON.stringify(snap.exists?_mergeData(db(),snap.data()):db()));
-      tx.set(ref,m);
+      const m=JSON.parse(JSON.stringify(snap.exists?_mergeData(db(),_fromCloud(snap.data())):db()));
+      tx.set(ref,_toCloud(m));
       return m;
     });
     _applyMerged(_mergeData(db(),merged)); // 上傳的這段時間可能又存了別的：合在一起，不能直接換成剛上傳的那份
@@ -4741,7 +4797,7 @@ function _setupRealtimeSync(){
   _snapshotUnsub=docRef.onSnapshot(snapshot=>{
     if(snapshot.metadata.hasPendingWrites)return; // 自己尚未送出的寫入
     if(!snapshot.exists){_scheduleSyncToCloud();return;} // 第一次登入：把本機資料推上雲端
-    const cloud=snapshot.data();
+    const cloud=_fromCloud(snapshot.data());
     const merged=_mergeData(db(),cloud);
     _applyMerged(merged);
     _syncState='synced';_syncError='';renderSyncStatus();
@@ -4766,7 +4822,7 @@ if(_auth)_auth.onAuthStateChanged(user=>{
     document.getElementById('welcomeOverlay')?.remove();
     _syncState='syncing';renderSyncStatus();
     _setupRealtimeSync();
-    showToast(`☁️ 雲端同步中… 歡迎 ${user.displayName||getUserName()}`);
+    if(!window._uiBack)showToast(`☁️ 雲端同步中… 歡迎 ${user.displayName||getUserName()}`);
   }else{
     if(_snapshotUnsub){_snapshotUnsub();_snapshotUnsub=null;}
     _syncState='idle';
@@ -4783,7 +4839,7 @@ async function handleSyncBtn(){
     catch(e){if(e.code!=='auth/popup-closed-by-user')showToast('❌ 登入失敗：'+e.message);}
   }else{
     if(confirm(`已登入 ${_fbUser.displayName||_fbUser.email}\n\n確定要登出嗎？`)){
-      await _auth.signOut();
+      localStorage.removeItem('life_rpg_cloud');await _auth.signOut();
       showToast('已登出，資料仍保留在本機');
     }
   }
@@ -4853,6 +4909,7 @@ if(!getUserName())showWelcome();
 const _initTab=TABS.includes(window.location.hash.slice(1))?window.location.hash.slice(1):'home';
 go(_initTab);
 applyLang();
+if(window._uiBack)showToast(_lang==='en'?'New look did not open. Back to this one':'新外觀打不開，先換回這個，紀錄都在',5000);
 _backUnsaved();
 checkAndSendWeeklyReminder();
 if('serviceWorker' in navigator){
