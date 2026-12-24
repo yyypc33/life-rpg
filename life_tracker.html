@@ -649,7 +649,7 @@ body.theme-zen .ni:not(.active) .ni-lbl{color:rgba(255,255,255,.6)}
           <div id="editDayInfo" style="font-size:.75rem;font-weight:600;color:rgba(255,255,255,.45)">今天</div>
         </div>
       </div>
-      <div id="retroBanner" style="display:none;background:#fef3c7;border-radius:10px;padding:9px 12px;margin-bottom:14px;font-size:.8rem;color:#92400e;font-weight:600">⏪ 補救紀錄 — 計分 ×0.8（花費照實算） <button onclick="backToToday()" data-i18n="d_retro_btn" style="float:right;border:none;background:none;color:#4f46e5;font-weight:700;cursor:pointer;font-size:.8rem">返回今日 →</button></div>
+      <div id="retroBanner" style="display:none;background:#fef3c7;border-radius:10px;padding:9px 12px;margin-bottom:14px;font-size:.8rem;color:#92400e;font-weight:600">⏪ 補救紀錄 — 分數照算，沒有 XP <button onclick="backToToday()" data-i18n="d_retro_btn" style="float:right;border:none;background:none;color:#4f46e5;font-weight:700;cursor:pointer;font-size:.8rem">返回今日 →</button></div>
 
       <!-- 健康 -->
       <div class="fblock">
@@ -1046,7 +1046,7 @@ body.theme-zen .ni:not(.active) .ni-lbl{color:rgba(255,255,255,.6)}
     <div class="stview" id="st-y">
       <div class="card">
         <div class="ctitle" data-i18n="s_y_title">每年設定</div>
-        <div class="frow"><div class="flbl"><span data-i18n="s_budget">💰 每月消費預算</span><span class="fval" id="ybv">NT$25,000</span></div><input type="range" min="5000" max="60000" step="1000" value="25000" id="ybi" oninput="document.getElementById('ybv').textContent='NT$'+parseInt(this.value).toLocaleString()"><div data-i18n="s_budget_sub" style="font-size:.72rem;color:rgba(255,255,255,.38);margin-top:4px">週預算自動換算（÷4），影響財務日分計算</div></div>
+        <div class="frow"><div class="flbl"><span data-i18n="s_budget">💰 每月消費預算</span><span class="fval" id="ybv">NT$25,000</span></div><input type="range" min="5000" max="60000" step="1000" value="25000" id="ybi" oninput="document.getElementById('ybv').textContent='NT$'+parseInt(this.value).toLocaleString()"><div data-i18n="s_budget_sub" style="font-size:.72rem;color:rgba(255,255,255,.38);margin-top:4px">週預算自動換算（×12÷52），影響財務日分計算</div></div>
         <button class="btn-save" data-i18n="s_save_budget" onclick="saveYearly()">儲存預算</button>
       </div>
       <div class="card" style="margin-top:12px">
@@ -1371,7 +1371,7 @@ const STRINGS={
     s_month_review:'本月回顧',s_review_bonus:'填寫 +1 分',
     s_save_monthly:'儲存本月結算',
     s_y_title:'每年設定',
-    s_budget:'💰 每月消費預算',s_budget_sub:'週預算自動換算（÷4），影響財務日分計算',
+    s_budget:'💰 每月消費預算',s_budget_sub:'週預算自動換算（×12÷52），影響財務日分計算',
     s_save_budget:'儲存預算',
     s_dim_names:'自訂維度名稱',s_dim_default:'留空則使用預設名稱',s_save_dims:'儲存名稱',
     s_done_weekly:'✅ 本週結算已完成',s_done_monthly:'✅ 本月結算已完成',
@@ -1503,7 +1503,7 @@ const STRINGS={
     s_month_review:'Monthly review',s_review_bonus:'+1 pt if filled',
     s_save_monthly:'Save Monthly',
     s_y_title:'Yearly Settings',
-    s_budget:'💰 Monthly Budget',s_budget_sub:'Weekly budget = ÷4, affects finance score',
+    s_budget:'💰 Monthly Budget',s_budget_sub:'Weekly budget = ×12÷52, affects finance score',
     s_save_budget:'Save Budget',
     s_dim_names:'Custom Dimension Names',s_dim_default:'Leave blank for defaults',s_save_dims:'Save Names',
     s_done_weekly:'✅ Weekly settle complete',s_done_monthly:'✅ Monthly settle complete',
@@ -1721,6 +1721,9 @@ function monthBudget(y,data=db()){
   const Y=data.yearly||{},k=Object.keys(Y).filter(k=>k<=String(y)&&Y[k]?.monthly_budget>0).sort().pop();
   return k?Y[k].monthly_budget:25000;
 }
+// 一週的預算：一年 12 個月、52 週。除以 4 的話，每週剛好花完，整個月會超支
+const _perWeek=n=>Math.round(n*12/52);
+const weekBudget=(y,data)=>_perWeek(monthBudget(y,data));
 function getYk(wkey){return wDays(wkey)[3].slice(0,4)}
 function wkLabel(w){const[y,n]=w.split('-W');const days=wDays(w);const f=days[0].slice(5).replace('-','/');const l=days[6].slice(5).replace('-','/');return _lang==='en'?`${y} Week ${parseInt(n)} (${f}–${l})`:`${y}年 第${parseInt(n)}週（${f}–${l}）`;}
 
@@ -1861,7 +1864,7 @@ ${row('年任務完成：簡單/中/難','75 / 150 / 263 XP',ac.a)}
 <div style="font-size:.82rem;color:#c7d2fe;line-height:1.65;margin-bottom:12px">你想在某段期間「<strong>達到的結果</strong>」。<br>期末勾選是否達成，達成後獲得加分與 XP。</div>
 ${row('週目標達成 → 該維度','+1 分 · +15 XP',ac.a)}
 ${row('月目標達成 → 該維度','+3 分 · +50 XP',ac.a)}
-${row('年目標達成 → 該維度','+7 分 · +200 XP',ac.a)}
+${row('年目標達成 → 該維度（只加在打勾那週）','+7 分 · +200 XP',ac.a)}
 <div style="font-size:.75rem;color:#94a3b8;margin-top:8px;line-height:1.6">跨維度目標（如同時屬健康+工作）達成時，各維度 +1 分。</div>
 <hr style="border:none;border-top:1px solid rgba(255,255,255,.08);margin:14px 0">
 <div style="font-size:.78rem;font-weight:700;color:${ac.a};margin-bottom:8px">任務 vs 目標的差別</div>
@@ -1935,16 +1938,27 @@ function showLvModal(){
 function r(n){return Math.round(Math.max(0,Math.min(15,n))*10)/10}
 
 // 目標卡達成加分：單維度目標 週 +1／月 +3／年 +7；多維度目標各維度 +1
+// 年目標只加在打勾的那一週（doneWk），不是整年每一週都加。2026-12-24 以前勾的沒記是哪一週，用最後修改的時間推；連時間都沒有的，是 10/19 開始記時間以前勾的
+const _yGoalWk=g=>g.doneWk||(g._u?wk(new Date(g._u)):'2026-W42');
+const _withWk=(g,y)=>!g.doneWk&&(g.completedPeriods||[]).includes(y)?{...g,doneWk:_yGoalWk(g)}:g; // 推出來就存好，之後改目標的內容，加分才不會跟著跑到別週
+function _fixYearGoals(data){
+  const Y=(data.goals||{}).y||{};let n=0;
+  Object.keys(Y).forEach(y=>{Y[y]=(Y[y]||[]).map(g=>{const x=_withWk(g,y);if(x!==g)n++;return x;});});
+  return n;
+}
+// 補這個欄位不算修改，所以不用 dbS（會蓋上新的 _u）：不然很久沒開的裝置，會蓋掉別台後來改的、把別台刪掉的又帶回來
+function _saveGoalWk(){const data=db();if(_fixYearGoals(data))localStorage.setItem(SK,JSON.stringify(data));}
 // 用「被計算的那一週」所屬的週／月／年，不能用今天，否則過去的分數會跟著現在的目標變動
 function calcGoalBonuses(wkey){
   const data=dbRO();
-  const mkey=getMk(wkey),ykey=getYk(wkey);
+  const mkey=getMk(wkey);
   const gb={health:0,finance:0,work:0,social:0,mental:0};
   // periodUsed tracks how much bonus each dim has already received from each period,
   // capped at pts — so multiple goals in the same dim+period don't stack beyond the cap.
   const periodUsed={};
-  [['w',wkey,1],['m',mkey,3],['y',ykey,7]].forEach(([period,pKey,pts])=>{
-    const goals=((data.goals||{})[period]?.[pKey]||[]).filter(g=>(g.completedPeriods||[]).includes(pKey));
+  [['w',wkey,1],['m',mkey,3],['y','',7]].forEach(([period,pKey,pts])=>{
+    const all=(data.goals||{})[period]||{},done=k=>(all[k]||[]).filter(g=>(g.completedPeriods||[]).includes(k));
+    const goals=period==='y'?Object.keys(all).flatMap(done).filter(g=>_yGoalWk(g)===wkey):done(pKey);
     goals.forEach(g=>{
       const dims=Array.isArray(g.dims)&&g.dims.length?g.dims:[g.dim].filter(Boolean);
       const each=dims.length>1?1:pts;
@@ -1967,16 +1981,11 @@ function calcWeek(wkey){
   const data=dbRO();
   const days=wDays(wkey);
   const mkey=getMk(wkey),ykey=getYk(wkey);
-  const mult=l=>l&&l.retroactive?0.8:1;
-  const exDays=days.reduce((s,d)=>{const l=data.daily[d];return l&&l.exercise?s+mult(l):s;},0);
-  const slDays=days.reduce((s,d)=>{const l=data.daily[d];return l&&l.sleep?s+mult(l):s;},0);
-  const friedDays=days.reduce((s,d)=>{const l=data.daily[d];return l&&l.fried===false?s+mult(l):s;},0);
-  const exRaw=days.filter(d=>{const l=data.daily[d];return l&&l.exercise;}).length;
-  const slRaw=days.filter(d=>{const l=data.daily[d];return l&&l.sleep;}).length;
-  const friedRaw=days.filter(d=>{const l=data.daily[d];return l&&l.fried===false;}).length;
+  const exDays=days.filter(d=>{const l=data.daily[d];return l&&l.exercise;}).length;
+  const slDays=days.filter(d=>{const l=data.daily[d];return l&&l.sleep;}).length;
+  const friedDays=days.filter(d=>{const l=data.daily[d];return l&&l.fried===false;}).length;
   const moodEntries=days.map(d=>data.daily[d]).filter(l=>l&&l.mood);
-  const moodWCount=moodEntries.reduce((s,l)=>s+mult(l),0);
-  const moodAvg=moodWCount>0?moodEntries.reduce((s,l)=>s+l.mood*mult(l),0)/moodWCount:0;
+  const moodAvg=moodEntries.length?moodEntries.reduce((s,l)=>s+l.mood,0)/moodEntries.length:0;
   const W=data.weekly[wkey]||{};
   const M=data.monthly[mkey]||{};
   const Y=data.yearly[ykey]||{};
@@ -1984,13 +1993,13 @@ function calcWeek(wkey){
   const goalB=calcGoalBonuses(wkey);
 
   // Finance: new = sum spendAmount vs weeklyBudget; legacy = +1/-1.5 formula
-  const weeklyBudget=monthBudget(ykey,data)/4;
+  const weeklyBudget=weekBudget(ykey,data);
   let weeklySpend=0,spendDays=0,legacySum=0,legacyDays=0;
   days.forEach(d=>{
-    const log=data.daily[d];if(!log)return;const m=mult(log);
+    const log=data.daily[d];if(!log)return;
     if(typeof log.spendAmount==='number'){weeklySpend+=log.spendAmount;spendDays++;}
     else if(log.overBudget!==undefined){
-      if(log.overBudget){legacySum-=1.5*m;}else{legacySum+=1*m;}
+      legacySum+=log.overBudget?-1.5:1;
       legacyDays++;
     }
   });
@@ -2001,8 +2010,7 @@ function calcWeek(wkey){
     spendScore=Math.max(0,Math.min(10,(legacySum+10.5)/17.5*10));
   } else {spendScore=0;}
 
-  const phoneOKDays=days.reduce((s,d)=>{const l=data.daily[d];return l&&l.phoneOK===true?s+mult(l):s;},0);
-  const phoneRaw=days.filter(d=>{const l=data.daily[d];return l&&l.phoneOK===true;}).length;
+  const phoneOKDays=days.filter(d=>{const l=data.daily[d];return l&&l.phoneOK===true;}).length;
   // Health: exercise(4) + sleep(4) + food(2) = base 10, phone moved to mental only
   const exScore=Math.min(exDays,4);
   const healthGoal=M.health_goal_met===true?2:M.health_goal_met===false?-1:0;
@@ -2028,9 +2036,9 @@ function calcWeek(wkey){
   // Mental: mood(7) + phone(3) + refl(+1) + mrv(+1) = base 10, extras separate
   const reflScore=W.mental_note?1:0;
   const mrvScore=M.monthly_review_note?1:0;
-  const mental =r((moodWCount/7)*7+(phoneOKDays/7)*3+reflScore+mrvScore+(bonus.mental||0)+(goalB.mental||0));
+  const mental =r((moodEntries.length/7)*7+(phoneOKDays/7)*3+reflScore+mrvScore+(bonus.mental||0)+(goalB.mental||0));
   const total  =r((health+finance+work+social+mental)/5);
-  return{health,finance,work,social,mental,total,_ex:exRaw,_sl:slRaw,_fried:friedRaw,_phone:phoneRaw,_mood:moodAvg,_W:W,_M:M,_Y:Y,_bonus:bonus,_weeklySpend:weeklySpend,_weeklyBudget:weeklyBudget,_spendDays:spendDays,_socialWeek:socialWeek,_scDays:dailySocialCount,_monthSocialCount:monthSocialCount,_workBase:workBase};
+  return{health,finance,work,social,mental,total,_ex:exDays,_sl:slDays,_fried:friedDays,_phone:phoneOKDays,_mood:moodAvg,_W:W,_M:M,_Y:Y,_bonus:bonus,_weeklySpend:weeklySpend,_weeklyBudget:weeklyBudget,_spendDays:spendDays,_socialWeek:socialWeek,_scDays:dailySocialCount,_monthSocialCount:monthSocialCount,_workBase:workBase};
 }
 
 function calcMonth(mkey){
@@ -2129,6 +2137,11 @@ function isDayComplete(log){
   return !!log.workScore&&log.socialToday!==undefined;
 }
 
+// 鐵人打卡看的：心情、運動、睡眠、花費都有答。飲食不算在內（快速模式沒問），工作也不算（六日沒上班）
+function isDayMain(log){
+  return !!log.mood&&log.exercise!==undefined&&log.sleep!==undefined&&(log.spendAmount!==undefined||log.overBudget!==undefined);
+}
+
 function isDayQuickComplete(log){
   if(!log)return false;
   return log.exercise!==undefined&&log.sleep!==undefined&&!!log.mood&&!!log.workScore&&log.spendAmount!==undefined;
@@ -2197,7 +2210,7 @@ const ACHIEVEMENTS=[
     {id:'platinum',days:180,icon:'💎',reward:'犒賞自己一次中型消費（NT$3,000 內）'},
     {id:'legend',days:365,icon:'👑',reward:'財務自由里程碑慶祝（自訂）'},
   ]},
-  {key:'mood',label:'心情穩定',icon:'😊',color:'#8b5cf6',check:l=>l.mood>=4,tiers:[
+  {key:'mood',label:'心情穩定',icon:'😊',color:'#8b5cf6',check:l=>!!l.mood,tiers:[
     {id:'bronze',days:7,  icon:'🥉',reward:'一件讓心情更好的小事（咖啡／書／花）'},
     {id:'silver',days:30, icon:'🥈',reward:'看一部一直想看的電影或音樂會'},
     {id:'gold',  days:90, icon:'🥇',reward:'安排一次真正充電的獨處時光'},
@@ -2211,7 +2224,7 @@ const ACHIEVEMENTS=[
     {id:'platinum',days:180,icon:'💎',reward:'策劃一次感恩行動（送禮或聚會）'},
     {id:'legend',days:365,icon:'👑',reward:'年度感恩儀式（自訂）'},
   ]},
-  {key:'fullday',label:'鐵人打卡',icon:'⚡',color:'#4f46e5',check:l=>isDayComplete(l),tiers:[
+  {key:'fullday',label:'鐵人打卡',icon:'⚡',color:'#4f46e5',check:l=>isDayMain(l),tiers:[
     {id:'bronze',days:7,  icon:'🥉',reward:'給自己一個小獎勵（NT$300）'},
     {id:'silver',days:30, icon:'🥈',reward:'一個月完整打卡！中型獎勵（NT$1,000）'},
     {id:'gold',  days:90, icon:'🥇',reward:'季度完整打卡！大獎勵（NT$3,000）'},
@@ -2719,7 +2732,7 @@ function renderDaily(keep){
     const editWk2=wk(new Date(editDay+'T12:00:00'));
     const hintWkDays=wDays(editWk2);
     const wkSpend=hintWkDays.reduce((s,d)=>s+(data.daily[d]?.spendAmount||0),0);
-    const wkBudget2=Math.round(monthBudget(getYk(editWk2),data)/4);
+    const wkBudget2=weekBudget(getYk(editWk2),data);
     const over2=wkSpend>wkBudget2;
     const wkLabel2=editWk2===wk()?'本週':'該週';
     spendHintEl.innerHTML=wkLabel2+'已花 <span style="font-weight:700;color:'+(over2?'#f87171':'#fbbf24')+'">NT$'+wkSpend.toLocaleString()+'</span> / 預算 NT$'+wkBudget2.toLocaleString();
@@ -3097,7 +3110,7 @@ function renderSettle(){
   const nextBtn=document.getElementById('btnSettleNext');if(nextBtn)nextBtn.style.opacity=swk===curWk?'0.3':'1';
   // Auto-summary: finance
   const curDays=wDays(swk);const today2=dk();
-  const weeklyBudget2=monthBudget(getYk(swk),data)/4;
+  const weeklyBudget2=weekBudget(getYk(swk),data);
   const spendDays2=curDays.filter(d=>data.daily[d]?.spendAmount!==undefined);
   const totalSpend=spendDays2.reduce((s,d)=>s+(data.daily[d].spendAmount||0),0);
   const finEl=document.getElementById('wFinanceSummary');
@@ -3431,7 +3444,7 @@ function genWeeklySummary(wkey){
   lines.push(`<b>📅 ${en?`Logged ${logs.length}/7 d`:`打卡 ${logs.length}/7 天`}</b>${moodAvg>0?`　${en?'Avg mood':'平均心情'} ${moodAvg.toFixed(1)}/5 ${moodE}`:''}`);
   lines.push(en?`🏃 Exercise ${exDays}d  Sleep ${slDays}d${friedDays?`  Junk food ${friedDays}d`:''}`:
                 `🏃 運動 ${exDays}天　睡眠達標 ${slDays}天${friedDays?`　吃垃圾食物 ${friedDays}天`:''}`);
-  if(newSpendLogs.length>0){const wkTotal=newSpendLogs.reduce((s,l)=>s+l.spendAmount,0);const wkBudget=monthBudget(getYk(wkey),data)/4;lines.push(en?`💰 Week spend NT$${wkTotal.toLocaleString()} / ${Math.round(wkBudget).toLocaleString()}${wkTotal>wkBudget?` ⚠️ Over NT$${(wkTotal-wkBudget).toLocaleString()}`:''}`:
+  if(newSpendLogs.length>0){const wkTotal=newSpendLogs.reduce((s,l)=>s+l.spendAmount,0);const wkBudget=weekBudget(getYk(wkey),data);lines.push(en?`💰 Week spend NT$${wkTotal.toLocaleString()} / ${Math.round(wkBudget).toLocaleString()}${wkTotal>wkBudget?` ⚠️ Over NT$${(wkTotal-wkBudget).toLocaleString()}`:''}`:
     `💰 本週花費 NT$${wkTotal.toLocaleString()} / ${Math.round(wkBudget).toLocaleString()}${wkTotal>wkBudget?` ⚠️超預算 NT$${(wkTotal-wkBudget).toLocaleString()}`:''}`);}
   else if(legacyUnderCnt+legacyOverCnt>0)lines.push(en?`💰 Under budget ${legacyUnderCnt}d  Over ${legacyOverCnt}d`:`💰 未超支 ${legacyUnderCnt}天　超支 ${legacyOverCnt}天`);
   if(stateBreakdown||workDones.length)lines.push(`💼 ${stateBreakdown||'—'}${workDones.length?`　${en?`Done ${workDones.length}`:`完成 ${workDones.length} 件`}`:''}`);
@@ -3924,7 +3937,7 @@ function saveDaily(){
   checkAndUnlockAchievements();
   checkAndUnlockMilestones();
   renderDaily();renderHome();
-  showToast(isRetro?`⏪ ${targetDay} 補救完成（×0.8）`:isEditPast?`✏️ ${targetDay} 紀錄已更新`:isDatePast?`🌙 ${targetDay} 紀錄完成！ +10 XP`:'☀️ 今日紀錄完成！ +10 XP');
+  showToast(isRetro?`⏪ ${targetDay} 補救完成（沒有 XP）`:isEditPast?`✏️ ${targetDay} 紀錄已更新`:isDatePast?`🌙 ${targetDay} 紀錄完成！ +10 XP`:'☀️ 今日紀錄完成！ +10 XP');
 }
 
 function saveWeekly(){
@@ -4014,6 +4027,7 @@ function importBackup(e){
       const msg=`確定匯入這份備份？\n\n每日紀錄：${days.length} 天（${dr}）\n任務數量：${(data.tasks||[]).length} 個\n\n匯入後現有資料將被完整覆蓋，無法還原。`;
       if(!confirm(msg))return;
       const normalized={daily:{},weekly:{},monthly:{},yearly:{},tasks:[],...data};
+      _fixYearGoals(normalized);
       dbS(normalized);renderHome();renderHistory();
       showToast('✅ 備份還原成功');
     }catch{showToast('❌ 匯入失敗：檔案格式不符');}
@@ -4165,6 +4179,8 @@ function editUserName(){
   });
   if(changed)dbS(data);
 })();
+
+_saveGoalWk();
 
 // Migrate daily XP: any non-retroactive record with xp < 10 → 10
 (function migrateDailyXP(){
@@ -4483,14 +4499,16 @@ function toggleGoalComplete(id,pk=_goalPKey()){ // pk：補勾剛過完的那一
   if(g.completedPeriods.includes(pk)){
     g.completedPeriods=g.completedPeriods.filter(p=>p!==pk);
     g.xpEarned=Math.max(0,(g.xpEarned||0)-GOAL_XP[_goalPeriod]);
+    delete g.doneWk;
     showToast('目標已取消達成');
   }else{
     g.completedPeriods.push(pk);
     g.xpEarned=(g.xpEarned||0)+GOAL_XP[_goalPeriod];
+    if(_goalPeriod==='y')g.doneWk=wk();
     const dims=goalDims(g);
     const pts=_goalPeriod==='w'?1:_goalPeriod==='m'?3:7;
     const bonus=dims.length>1?`各 +1分`:` +${pts}分`;
-    showToast(`🎯 達成！${dims.map(k=>DIMS.find(d=>d.key===k)?.icon||'').join('')}${bonus} · +${GOAL_XP[_goalPeriod]} XP`);
+    showToast(`🎯 達成！${dims.map(k=>DIMS.find(d=>d.key===k)?.icon||'').join('')}${_goalPeriod==='y'?' 這週':''}${bonus} · +${GOAL_XP[_goalPeriod]} XP`);
   }
   dbS(data);renderGoals();renderHome();
   checkLevelUp(beforeXP,getTotalXP());
@@ -4574,7 +4592,7 @@ function _mergeData(local,cloud){
     ['w','m','y'].forEach(p=>{
       const lp=l[p]||{},cp=c[p]||{};
       out[p]={};
-      new Set([...Object.keys(lp),...Object.keys(cp)]).forEach(k=>{out[p][k]=mergeList(lp[k],cp[k],'goal:');});
+      new Set([...Object.keys(lp),...Object.keys(cp)]).forEach(k=>{out[p][k]=mergeList(lp[k],cp[k],'goal:').map(g=>p==='y'?_withWk(g,k):g);});
     });
     return out;
   }
