@@ -13,6 +13,7 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;background:linear-gradient(160deg,#080c20 0%,#0f1535 55%,#150d30 100%);background-attachment:fixed;color:#e2e8f0;min-height:100vh;padding-bottom:72px}
+#hdrName,.task-title,#goalList,#tierRewardDisplay,[id$=GoalRef],#rvContent,.wk-summary,.wk-day-tbl td[colspan]{overflow-wrap:anywhere}.wk-detail{overflow-x:auto} /* 很長的網址、很大的數字不要把畫面撐寬 */
 
 /* Welcome overlay */
 .welcome-overlay{position:fixed;inset:0;background:linear-gradient(160deg,#080c20,#150d30);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:24px 20px}
@@ -1648,8 +1649,9 @@ function getThemeColors(){
   return{radarBg:'rgba(99,102,241,.18)',radarBorder:'#818cf8',radarPointBorder:'#0f1535',radarGrid:'rgba(99,102,241,.25)',radarAngle:'rgba(99,102,241,.35)',radarTick:'rgba(165,180,252,.6)',radarLabel:'#a5b4fc',chartTick:'rgba(165,180,252,.6)',chartGrid:'rgba(99,102,241,.15)',totalLine:'#1e293b'};
 }
 
+if(typeof Chart==='undefined')window.Chart=class{constructor(){this.data={};}update(){}destroy(){}}; // 圖表程式放在外部網站，連不到時不畫圖，其他功能照常
 const SK='life_rpg_yu3';
-var _fbUser=null,_syncState='idle',_syncTimer=null,_snapshotUnsub=null,_syncError='';
+var _fbUser=null,_syncState='idle',_syncTimer=null,_snapshotUnsub=null,_syncError='',_syncSeq=0,_syncWait=0;
 function db(){
   const DEF={daily:{},weekly:{},monthly:{},yearly:{},tasks:[]};
   try{return JSON.parse(localStorage.getItem(SK))||DEF;}catch{return DEF;}
@@ -1659,22 +1661,47 @@ function dbRO(){const s=localStorage.getItem(SK);if(!_roD||s!==_roS){_roD=db();_
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 // 同步用：每筆資料蓋 _u（最後修改時間），刪除留墓碑 _del，合併時以新的為準
 const _SYNC_MAPS=['daily','weekly','monthly','yearly'],_SYNC_BADGES=['achievements','milestones'];
-// 內容簽章：忽略 _u、key 排序（Firestore 回傳的欄位順序不固定）
-function _sig(o){return JSON.stringify(o,(k,v)=>k==='_u'?undefined:(v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v));}
+// 內容簽章：忽略 _u 和 _t、key 排序（Firestore 回傳的欄位順序不固定）
+function _sig(o){return JSON.stringify(o,(k,v)=>k==='_u'||k==='_t'?undefined:(v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v));}
+// 每日、週、月紀錄一題一題合併：兩台裝置（或兩個分頁）改了同一天的不同題，兩邊都留；同一題才看誰比較晚改。+ 連在一起的算同一題
+const _Q={
+  daily:['exercise','sleep','fried','phoneOK','mood','moodTags','gratitude','discomfort','spendAmount+spendDetail+spendCategory','workDone','workState','workTomorrow','workScore','socialToday+socialWith+socialNote'],
+  weekly:['learning_note+learning','work_note','social_note','mental_note+reflection'],
+  monthly:['saving','finance_report','health_goal_met','work_goal_met','social_goal_met','monthly_review_note','health_goal_note','work_goal_note','social_goal_note']
+};
+for(const k in _Q)_Q[k]=_Q[k].map(x=>x.split('+'));
+const _ts=e=>e?._u||Date.parse(e?.savedAt||'')||0;
+const _blank=v=>v===undefined||v===null||v===''||(Array.isArray(v)&&v.every(_blank)),_same=(a,b)=>_blank(a)?_blank(b):_sig(a)===_sig(b);
+// _t＝每一題最後改的時間，照 _Q 的順序排成一個字串（拆成很多欄會用掉 Firestore 的索引）。空的＝和整筆的 _u 一樣，從來沒填過的算 0
+// 沒有 _t＝v19 以前存的，分不出「清掉的」和「沒填過的」：兩邊都是舊的就照舊整筆取較新的（見 _mergeData 的 pick）
+const _tDef=(r,g)=>g.every(k=>_blank(r[k]))?0:_ts(r);
+const _tGet=(r,Q)=>{const t=(r?._t||'').split(',');return Q.map((g,i)=>!r?0:t[i]?+t[i]:_tDef(r,g));};
+const _tSet=(r,Q,T)=>{const s=Q.map((g,i)=>T[i]===_tDef(r,g)?'':T[i]);r._t=s.some(x=>x!=='')?s.join(','):'';};
+const _take=(to,from,g)=>g.forEach(k=>{if(from[k]===undefined)delete to[k];else to[k]=from[k];});
+// 表單載入以後，別台裝置或別的分頁又存過同一筆：自己沒動過的題目用現在存的（cur），才不會拿舊畫面蓋掉。base＝表單載入時的樣子
+function _onlyMine(name,rec,cur,base){
+  if(base&&_sig(cur)!==_sig(base))_Q[name].forEach(g=>{if(g.every(k=>_same(rec[k],base[k])))_take(rec,cur,g);});
+  return rec;
+}
 function _stamp(prev,d){
-  const now=Date.now();
+  // 蓋的時間一定比這一筆原本的晚：手機時間調快過，調回來以後改的才不會被當成舊的蓋回去
+  const now=Date.now(),after=(o,key)=>Math.max(now,_ts(o)+1,(d._del[key]||0)+1),gone=(o,key)=>{d._del[key]=Math.max(now,_ts(o));};
   d._del={...(prev._del||{}),...(d._del||{})};
   _SYNC_MAPS.forEach(k=>{
     const p=prev[k]||{},n=d[k]||{};
-    Object.keys(n).forEach(key=>{if(n[key]&&typeof n[key]==='object'&&(!p[key]||_sig(p[key])!==_sig(n[key])))n[key]._u=now;});
-    Object.keys(p).forEach(key=>{if(!(key in n))d._del[k+':'+key]=now;});
+    Object.keys(n).forEach(key=>{
+      const r=n[key],o=p[key],Q=_Q[k];if(!r||typeof r!=='object'||(o&&_sig(o)===_sig(r)))return;
+      const T=Q&&_tGet(o,Q);r._u=after(o,k+':'+key);
+      if(Q)_tSet(r,Q,Q.map((g,i)=>g.every(x=>_same(o?.[x],r[x]))?T[i]:r._u));
+    });
+    Object.keys(p).forEach(key=>{if(!(key in n))gone(p[key],k+':'+key);});
   });
-  _SYNC_BADGES.forEach(k=>{const p=prev[k]||{},n=d[k]||{};Object.keys(n).forEach(x=>{if(n[x]&&typeof n[x]==='object'&&_sig(p[x])!==_sig(n[x]))n[x]._u=now;});});
+  _SYNC_BADGES.forEach(k=>{const p=prev[k]||{},n=d[k]||{};Object.keys(n).forEach(x=>{if(n[x]&&typeof n[x]==='object'&&_sig(p[x])!==_sig(n[x]))n[x]._u=after(p[x],k+':'+x);});});
   const stampList=(pl,nl,pre)=>{
     const pm={};(pl||[]).forEach(x=>{if(x&&x.id)pm[x.id]=x;});
     const ids=new Set();
-    (nl||[]).forEach(x=>{if(!x||!x.id)return;ids.add(x.id);if(!pm[x.id]||_sig(pm[x.id])!==_sig(x))x._u=now;});
-    Object.keys(pm).forEach(id=>{if(!ids.has(id))d._del[pre+id]=now;});
+    (nl||[]).forEach(x=>{if(!x||!x.id)return;ids.add(x.id);if(!pm[x.id]||_sig(pm[x.id])!==_sig(x))x._u=after(pm[x.id],pre+x.id);});
+    Object.keys(pm).forEach(id=>{if(!ids.has(id))gone(pm[id],pre+id);});
   };
   stampList(prev.tasks,d.tasks,'task:');
   const goalList=g=>['w','m','y'].flatMap(p=>Object.values((g||{})[p]||{}).flat());
@@ -2300,7 +2327,7 @@ function showMilestoneDetail(mKey,tierId){
     <div style="text-align:center;margin-bottom:16px">
       <div style="font-size:2.5rem">${tier.icon}</div>
       <div style="font-size:1rem;font-weight:800;margin-top:6px;color:#e2e8f0">${m.icon} ${m.label} ${tier.weeks}週</div>
-      <div style="font-size:.8rem;color:${isUnlocked?'#34d399':'#94a3b8'};margin-top:4px">${isUnlocked?`✅ 解鎖於 ${unlockedDate}`:`目前連勝 ${current} 週，還差 ${Math.max(0,tier.weeks-current)} 週`}</div>
+      <div style="font-size:.8rem;color:${isUnlocked?'#34d399':'#94a3b8'};margin-top:4px">${isUnlocked?`✅ 解鎖於 ${esc(unlockedDate)}`:`目前連勝 ${current} 週，還差 ${Math.max(0,tier.weeks-current)} 週`}</div>
     </div>
     <div style="font-size:.72rem;font-weight:700;color:rgba(165,180,252,.5);letter-spacing:.5px;margin-bottom:8px">🎁 解鎖獎勵</div>
     <div style="font-size:.9rem;color:#e2e8f0;background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.15);border-radius:12px;padding:14px;line-height:1.6;margin-bottom:16px">${tier.reward}</div>
@@ -2383,7 +2410,7 @@ function showTierDetail(achKey,tierId){
     <div style="text-align:center;margin-bottom:16px">
       <div style="font-size:2.2rem">${tier.icon}</div>
       <div style="font-size:1rem;font-weight:800;margin-top:6px">${ach.icon} ${ach.label}</div>
-      <div style="font-size:.8rem;color:${isUnlocked?'#10b981':'#94a3b8'};margin-top:4px">${isUnlocked?`✅ 解鎖於 ${unlockedDate}`:`需累積 ${tier.days} 天（尚差 ${Math.max(0,tier.days-accumulated)} 天）`}</div>
+      <div style="font-size:.8rem;color:${isUnlocked?'#10b981':'#94a3b8'};margin-top:4px">${isUnlocked?`✅ 解鎖於 ${esc(unlockedDate)}`:`需累積 ${tier.days} 天（尚差 ${Math.max(0,tier.days-accumulated)} 天）`}</div>
     </div>
     <div style="font-size:.72rem;font-weight:700;color:rgba(255,255,255,.6);letter-spacing:.5px;margin-bottom:8px">🎁 解鎖獎勵</div>
     <div id="tierRewardDisplay" style="font-size:.9rem;color:#e2e8f0;background:rgba(255,255,255,.05);border-radius:12px;padding:14px;line-height:1.6;margin-bottom:16px">${esc(reward)||'（尚未設定獎勵）'}</div>
@@ -2661,7 +2688,7 @@ function renderDaily(keep){
   if(todayLog.socialToday!==undefined&&todayLog.socialToday!==null){setSocialToday(todayLog.socialToday);}
   if(todayLog.socialWith)document.getElementById('socialWith').value=todayLog.socialWith;
   if(todayLog.socialNote)document.getElementById('socialNote').value=todayLog.socialNote;
-  _dDay=targetDay;_dSnap=_dState();
+  _dDay=targetDay;_dSnap=_dState();_dBase=todayLog;
   }
 
   // Section status dots
@@ -3136,12 +3163,12 @@ function renderSettle(){
   // Load saved notes
   if(_wKey!==swk||!_wDirty()){ // 打到一半就不要蓋掉
     _put(_wIds,[W.learning_note,W.work_note,W.social_note,W.mental_note]);
-    _wKey=swk;_wSnap=_wState();
+    _wKey=swk;_wSnap=_wState();_wBase=W;
   }
   if(_mKey!==curMk||!_mDirty()){
     Object.keys(MS).forEach(k=>{MS[k]=typeof M[k]==='boolean'?M[k]:null;}); // 沒選過就是空的，不會留著上個月的
     _put(_mIds,[M.health_goal_note,M.work_goal_note,M.social_goal_note,M.monthly_review_note]);
-    _mKey=curMk;_mSnap=_mState();
+    _mKey=curMk;_mSnap=_mState();_mBase=M;
   }
   drawMS();
   // Monthly auto-summaries
@@ -3408,7 +3435,7 @@ function renderSpendStats(){
     const cnt=catMap[c];const pct=Math.round(cnt/total*100);const amt=catAmt[c];
     return`<div style="display:inline-flex;align-items:center;gap:5px;background:rgba(251,191,36,.08);border:1.5px solid rgba(251,191,36,.25);border-radius:20px;padding:5px 12px;font-size:.8rem;font-weight:600">${CAT_ICONS[c]||'📦'} <span style="color:rgba(255,255,255,.7)">${catName(c)}</span>${hasAmounts&&amt?`<span style="color:#fbbf24">$${Math.round(amt).toLocaleString()}</span>`:`<span style="color:#fbbf24">${cnt}${_lang==='en'?' times':'次'}</span>`}<span style="color:rgba(255,255,255,.3);font-size:.7rem">${pct}%</span></div>`;
   }).join('');
-  const recentRows=spendLogs.slice(0,12).map(l=>{const cats=getCats(l);const catLabel=cats.map(c=>`${CAT_ICONS[c]||'📦'}${catName(c)}`).join(' ');return`<div style="display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid rgba(99,102,241,.1)"><div style="font-size:.72rem;color:rgba(255,255,255,.38);min-width:40px">${l.date.slice(5)}</div><div style="font-size:.72rem;color:#fcd34d;min-width:52px;flex-shrink:0">${catLabel}</div>${l.spendAmount!==undefined?`<div style="font-size:.78rem;font-weight:700;color:#fbbf24;min-width:56px">$${l.spendAmount.toLocaleString()}</div>`:''}<div style="font-size:.8rem;color:rgba(255,255,255,.65);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l.spendDetail||'—')}</div></div>`;}).join('');
+  const recentRows=spendLogs.slice(0,12).map(l=>{const cats=getCats(l);const catLabel=cats.map(c=>`${CAT_ICONS[c]||'📦'}${catName(c)}`).join(' ');return`<div style="display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid rgba(99,102,241,.1)"><div style="font-size:.72rem;color:rgba(255,255,255,.38);min-width:40px">${l.date.slice(5)}</div><div style="font-size:.72rem;color:#fcd34d;min-width:52px">${catLabel}</div>${l.spendAmount!==undefined?`<div style="font-size:.78rem;font-weight:700;color:#fbbf24;min-width:56px">$${l.spendAmount.toLocaleString()}</div>`:''}<div style="font-size:.8rem;color:rgba(255,255,255,.65);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l.spendDetail||'—')}</div></div>`;}).join('');
   const mBudget=monthBudget(yk(),data);
   const thisMonth=dk().slice(0,7);const monthTotal=spendLogs.filter(l=>l.date.startsWith(thisMonth)&&l.spendAmount!==undefined).reduce((s,l)=>s+l.spendAmount,0);
   const monthBar=monthTotal>0?`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:.75rem;color:rgba(255,255,255,.5);margin-bottom:4px"><span>${_T('spend_month')}</span><span style="color:${monthTotal>mBudget?'#f87171':'#34d399'};font-weight:700">NT$${monthTotal.toLocaleString()} / ${mBudget.toLocaleString()}</span></div><div style="height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden"><div style="height:100%;border-radius:3px;background:${monthTotal>mBudget?'#f87171':'#34d399'};width:${Math.min(100,monthTotal/mBudget*100).toFixed(1)}%"></div></div></div>`:'';
@@ -3742,7 +3769,7 @@ let selMoodTags=[],selWorkState=null,selWorkScore=null,selCat=[],selSocialToday=
 
 // ── 換日、還沒存的內容 ──
 // 每張表單都記住「載入時長怎樣」，就知道有沒有打到一半；打到一半就不重填，切走、被系統關掉也還原得回來
-let _today=dk(),_dDay='',_dSnap='',_wKey='',_wSnap='',_mKey='',_mSnap='';
+let _today=dk(),_dDay='',_dSnap='',_wKey='',_wSnap='',_mKey='',_mSnap='',_dBase=null,_wBase=null,_mBase=null; // _xBase＝載入時那一筆紀錄
 const UNSAVED_KEY='life_rpg_unsaved';
 const _dIds=['gr1','gr2','gr3','discomfort','spendAmount','dSpendWhat','wd1','wd2','wd3','wt1','wt2','wt3','socialWith','socialNote'];
 const _wIds=['wLearningNote','wWorkNote','wSocialNote','wMentalNote'],_mIds=['mHealthGoalNote','mWorkGoalNote','mSocialGoalNote','mMonthlyReviewNote'];
@@ -3771,25 +3798,27 @@ function _checkNewDay(){
 }
 function _keepUnsaved(){
   const u={};
-  if(dailyDirty())u.d=[editDay,_dState()];
-  if(_wDirty())u.w=[_wKey,_wState()];
-  if(_mDirty())u.m=[_mKey,_mState()];
+  if(dailyDirty())u.d=[editDay,_dState(),_dSnap];
+  if(_wDirty())u.w=[_wKey,_wState(),_wSnap];
+  if(_mDirty())u.m=[_mKey,_mState(),_mSnap];
   try{if(Object.keys(u).length)localStorage.setItem(UNSAVED_KEY,JSON.stringify(u));else localStorage.removeItem(UNSAVED_KEY);}catch{}
 }
 function _backUnsaved(){
   let u;try{u=JSON.parse(localStorage.getItem(UNSAVED_KEY));}catch{}
   if(!u)return;
+  // 只放回自己動過的，沒動過的照現在存的（關掉的這段時間，別台裝置可能已經存過）
+  const mine=(now,S,B)=>S.map((x,i)=>B&&JSON.stringify(x)===JSON.stringify(B[i])?now[i]:x),old=s=>JSON.parse(s||'null');
   try{
     if(u.d&&u.d[0]<=dk()){
       editDay=u.d[0];renderDaily();
-      const[ex,sl,fr,ph,mo,tags,ws,sc,cat,so,v]=JSON.parse(u.d[1]),is=x=>typeof x==='boolean';
+      const S=old(u.d[1]),B=old(u.d[2]),now=old(_dState()),[ex,sl,fr,ph,mo,tags,ws,sc,cat,so]=mine(now,S,B),v=mine(now[10],S[10],B&&B[10]),is=x=>typeof x==='boolean';
       if(is(ex))setD('exercise',ex);if(is(sl))setD('sleep',sl);if(is(fr))setFried(fr);if(is(ph))setPhone(ph);if(mo)setMood(mo);
       if(is(so))setSocialToday(so);
       if(sc)setWorkScore(sc);
       setWorkState(ws);selMoodTags=tags;renderMoodTags();_put(_dIds,v);onSpendAmountInput(v[4]);_put(_dIds,v);selCat=cat;renderCatBtns();
     }
-    if(u.w){settleWk=u.w[0];renderSettle();_put(_wIds,JSON.parse(u.w[1]));}
-    if(u.m){settleMk=u.m[0];renderSettle();const[M,v]=JSON.parse(u.m[1]);Object.assign(MS,M);_put(_mIds,v);drawMS();}
+    if(u.w){settleWk=u.w[0];renderSettle();_put(_wIds,mine(_get(_wIds),old(u.w[1]),old(u.w[2])));}
+    if(u.m){settleMk=u.m[0];renderSettle();const[M,v]=old(u.m[1]),[M0,v0]=old(u.m[2])||[];for(const k in M)if(!M0||M[k]!==M0[k])MS[k]=M[k];_put(_mIds,mine(_get(_mIds),v,v0));drawMS();}
     if(dailyDirty()||_wDirty()||_mDirty())showToast(_lang==='en'?'Unsaved changes restored':'📝 上次打到一半的內容還在');
   }catch{}
 }
@@ -3910,7 +3939,7 @@ function saveDaily(){
   const isEditPast=isDatePast&&!!existing.savedAt; // 修改已存的過去紀錄
   const isFirstSave=!existing.savedAt;
   const beforeXP=isFirstSave?getTotalXP():0;
-  data.daily[targetDay]={
+  data.daily[targetDay]=_onlyMine('daily',{
     ...existing,
     exercise:DS.exercise??undefined,sleep:DS.sleep??undefined,fried:DS.fried??undefined,phoneOK:DS.phoneOK??undefined,mood:DS.mood, // 沒回答就不存，才不會被當成已填
     moodTags:selMoodTags,
@@ -3927,7 +3956,7 @@ function saveDaily(){
     xp:existing.xp||(isFirstSave&&!isRetro?10:0),
     retroactive:isRetro&&!existing.savedAt?true:(existing.retroactive||false),
     savedAt:new Date().toISOString()
-  };
+  },existing,_dDay===targetDay?_dBase:null);
   _goalKeep(data,targetDay);
   dbS(data);
   if(syncLinkedTasks(data,targetDay))dbS(data);
@@ -3954,7 +3983,7 @@ function saveWeekly(){
   if(sn)saved.social_note=sn;else delete saved.social_note;
   saved.mental_note=mn;
   delete saved.reflection;
-  data.weekly[swk]=saved;
+  data.weekly[swk]=_onlyMine('weekly',saved,prev,_wKey===swk?_wBase:null);
   dbS(data);_wKey='';_keepUnsaved();
   checkAndUnlockMilestones();
   go('home');showToast(swk===wk()?'📅 本週結算已儲存':`📅 ${wkLabel(swk)} 結算已儲存`);
@@ -3967,7 +3996,7 @@ function saveMonthly(){
   const mhNote=document.getElementById('mHealthGoalNote').value.trim();
   const mwNote=document.getElementById('mWorkGoalNote').value.trim();
   const msNote=document.getElementById('mSocialGoalNote').value.trim();
-  data.monthly[smk]={saving:MS.saving??null,finance_report:MS.finance_report??null,health_goal_met:MS.health_goal_met??null,work_goal_met:MS.work_goal_met??null,social_goal_met:MS.social_goal_met??null,monthly_review_note:mrvNote||undefined,health_goal_note:mhNote||undefined,work_goal_note:mwNote||undefined,social_goal_note:msNote||undefined,xp:prev.xp||0,savedAt:new Date().toISOString()};
+  data.monthly[smk]=_onlyMine('monthly',{saving:MS.saving??null,finance_report:MS.finance_report??null,health_goal_met:MS.health_goal_met??null,work_goal_met:MS.work_goal_met??null,social_goal_met:MS.social_goal_met??null,monthly_review_note:mrvNote||undefined,health_goal_note:mhNote||undefined,work_goal_note:mwNote||undefined,social_goal_note:msNote||undefined,xp:prev.xp||0,savedAt:new Date().toISOString()},prev,_mKey===smk?_mBase:null);
   dbS(data);_mKey='';_keepUnsaved();
   go('home');showToast(smk===mk()?'🗓️ 本月結算已儲存':`🗓️ ${parseInt(smk.slice(5))} 月結算已儲存`);
 }
@@ -4561,14 +4590,22 @@ function _mergeData(local,cloud){
   // 刪除墓碑：兩邊聯集，同一筆取較晚時間
   const del={...(local._del||{})};
   Object.entries(cloud._del||{}).forEach(([k,t])=>{if(!(del[k]>=t))del[k]=t;});
-  const ts=e=>e?._u||Date.parse(e?.savedAt||'')||0;
-  const alive=(key,e)=>!(del[key]>=ts(e)&&del[key]);
-  // 兩邊都有：取 _u 較新的；都沒 _u（舊資料）→ 雲端為準
-  const pick=(l,c)=>!l?c:!c?l:(ts(l)>ts(c)?l:c);
+  const alive=(key,e)=>!(del[key]>=_ts(e)&&del[key]);
+  // 兩邊都有：以 _u 較新的為底（都沒 _u 的舊資料 → 雲端為準），每一題再換成比較晚改的那邊
+  const pick=(name,l,c)=>{
+    if(!l||!c)return l||c;
+    if(l._u&&l._u===c._u&&l.savedAt===c.savedAt&&(l._t||'')===(c._t||''))return c; // 時間都一樣＝同一份，不用逐題比（幾年份的資料才不會慢）
+    const n=_ts(l)>_ts(c)?l:c,o=n===l?c:l,Q=_Q[name];if(!Q||(l._t===undefined&&c._t===undefined)||_sig(l)===_sig(c))return n;
+    const A=_tGet(n,Q),B=_tGet(o,Q),out={...n};
+    // 一樣晚就用 n 的；n 空白才補 o 的（兩邊都空白不能換，'' 和 null 換來換去，兩台會一直互傳）
+    const T=Q.map((g,i)=>{const no=r=>g.every(k=>_blank(r[k]));if(B[i]>A[i]||(B[i]===A[i]&&no(n)&&!no(o)))_take(out,o,g);return Math.max(A[i],B[i]);});
+    if((o.xp||0)>(n.xp||0))_take(out,o,['xp','retroactive']); // 當天就記的那台有 XP，不會因為另一台補記就沒了
+    _tSet(out,Q,T);return out;
+  };
   function mergeMap(name){
     const l=local[name]||{},c=cloud[name]||{},out={};
     new Set([...Object.keys(l),...Object.keys(c)]).forEach(k=>{
-      const v=pick(l[k],c[k]);
+      const v=pick(name,l[k],c[k]);
       if(alive(name+':'+k,v))out[k]=v;
     });
     return out;
@@ -4657,29 +4694,39 @@ function renderSyncStatus(){
 
 function _scheduleSyncToCloud(){
   if(!_fbUser||!_fs)return;
-  _syncState='syncing';renderSyncStatus();
+  _syncSeq++;_syncWait=15e3;_syncState='syncing';renderSyncStatus();
   clearTimeout(_syncTimer);
-  _syncTimer=setTimeout(async()=>{
-    try{
-      // 交易：先讀雲端、合併後再寫，避免蓋掉另一台裝置剛寫入的資料
-      const ref=_userDoc();
-      const merged=await _fs.runTransaction(async tx=>{
-        const snap=await tx.get(ref);
-        const m=JSON.parse(JSON.stringify(snap.exists?_mergeData(db(),snap.data()):db()));
-        tx.set(ref,m);
-        return m;
-      });
-      _applyMerged(merged);
-      _syncState='synced';_syncError='';
-    }catch(e){_syncState='error';_syncError=e.message||String(e);}
-    renderSyncStatus();
-  },1500);
+  _syncTimer=setTimeout(_pushToCloud,1500);
+}
+async function _pushToCloud(){
+  clearTimeout(_syncTimer);_syncTimer=null;
+  if(!_fbUser||!_fs)return;
+  const my=_syncSeq;let state='synced',err='';
+  try{
+    // 交易：先讀雲端、合併後再寫，避免蓋掉另一台裝置剛寫入的資料
+    const ref=_userDoc();
+    const merged=await _fs.runTransaction(async tx=>{
+      const snap=await tx.get(ref);
+      const m=JSON.parse(JSON.stringify(snap.exists?_mergeData(db(),snap.data()):db()));
+      tx.set(ref,m);
+      return m;
+    });
+    _applyMerged(_mergeData(db(),merged)); // 上傳的這段時間可能又存了別的：合在一起，不能直接換成剛上傳的那份
+  }catch(e){state='error';err=e.message||String(e);}
+  if(my===_syncSeq){ // 後面還有要傳的，等最後一次傳完才說已同步
+    _syncState=state;_syncError=err;
+    if(state==='error'&&!_syncTimer)_syncTimer=setTimeout(_pushToCloud,_syncWait=Math.min(_syncWait*2,18e5)); // 沒傳成功：30 秒後自己再試，再不行越等越久（最多半小時），不會一直用網路
+  }
+  renderSyncStatus();
 }
 
 // 合併結果與本機不同時才寫回並重繪
 function _applyMerged(merged){
   if(_sig(merged)===_sig(db()))return;
   localStorage.setItem(SK,JSON.stringify(merged));
+  _redraw();
+}
+function _redraw(){
   renderHome();
   const _av=document.querySelector('.view.active')?.id;
   if(_av==='view-tasks')renderTasks();
@@ -4706,6 +4753,8 @@ function _setupRealtimeSync(){
   });
 }
 window.addEventListener('online',()=>{if(_fbUser)_scheduleSyncToCloud();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&_syncTimer)_pushToCloud();}); // 存完馬上切走或關掉：手機會停住計時器，還沒傳的現在就傳
+window.addEventListener('storage',e=>{if(e.key===SK)_redraw();}); // 同一台開兩個分頁：另一個分頁存了，這裡跟著換成新的（打到一半的不動）
 
 if(_auth)_auth.onAuthStateChanged(user=>{
   _fbUser=user;

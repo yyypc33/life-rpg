@@ -313,7 +313,13 @@ XP 主要來源：**每天完成每日紀錄 +10**（僅首次儲存、非補填
 }
 ```
 
-**同步**：每一筆有 `_u`（最後修改時間），刪除記在 `_del`。改資料一律走 `dbS()` 才會蓋時間。合併時整筆取較新的；成就取兩邊的聯集；任務和目標的順序照雲端。`_mergeData()` 只留固定的幾個最外層欄位，新功能的資料要放在既有的項目裡。只讀不改的計算用 `dbRO()`（共用同一份），要改資料才用 `db()`。
+**同步**：每一筆有 `_u`（最後修改時間），刪除記在 `_del`。改資料一律走 `dbS()` 才會蓋時間，蓋的時間一定比那一筆原本的晚（手機時間調快過，調回來以後改的才算數）。
+- **每日、週、月紀錄一題一題合併**：哪些欄位算同一題列在 `_Q`，每題最後改的時間記在 `_t`（逗號字串，照 `_Q` 的順序，空的＝和 `_u` 一樣）。新增欄位要加進 `_Q`，而且只能加在最後面，`_t` 是靠位置對應的。兩邊都沒有 `_t`（v19 以前存的）就整筆取較新的
+- 任務、目標、年度設定整筆取較新的；成就取兩邊的聯集；任務和目標的順序照雲端
+- **表單存檔只寫自己動過的題目**（`_onlyMine()`，和載入時的 `_dBase`、`_wBase`、`_mBase` 比）：另一台或另一個分頁中途存過的，才不會被舊畫面蓋掉
+- 上傳（`_pushToCloud()`）：存檔 1.5 秒後傳，傳完和現在的再合併一次；切到背景時還沒傳的馬上傳；傳失敗 30 秒後再試，之後越等越久（最多半小時）
+- 同一台開兩個分頁：另一個分頁存了，`storage` 事件會重畫，打到一半的不動
+- `_mergeData()` 只留固定的幾個最外層欄位，新功能的資料要放在既有的項目裡。只讀不改的計算用 `dbRO()`（共用同一份），要改資料才用 `db()`
 
 ---
 
@@ -385,7 +391,7 @@ cd /Users/ypc25383230/Desktop/ypc_agent/personal/life_rpg
 - [ ] `cp life_tracker.html index.html` 已執行
 - [ ] 兩個檔案都進入 commit
 - [ ] 如果改了 cache 內容 → SW 版號遞增
-- [ ] 自動檢查：`ypc_agent/personal/2026-12_LifeRPG試版/測試工具/` 的 official.js（73 項）、rules.js（計分和成就的 5 條規則，33 項）、travel.js（逐日走過跨年）、words.js（錯字與看不清楚的字）、offline.js、speed.js，和 `模擬/` 的 same.js（分數有沒有被動到）、score.js（照這份文件的規則另外算一次對答案）、sync.js 和 goalwk.js（兩台裝置同步）；用法看那裡的 README.md
+- [ ] 自動檢查：`ypc_agent/personal/2026-12_LifeRPG試版/測試工具/` 的 official.js（73 項）、rules.js（計分和成就的 5 條規則，33 項）、travel.js（逐日走過跨年）、cloud.js（兩台裝置、兩個分頁、斷線、上傳途中又改，31 題）、typing.js（打到一半時別處更新）、text.js 和 layout.js（很長的字、版面有沒有跑掉）、monkey.js（亂點）、words.js（錯字與看不清楚的字）、offline.js、speed.js，和 `模擬/` 的 same.js（分數有沒有被動到）、score.js（照這份文件的規則另外算一次對答案）、tz.js（各國時區）、merge.js、sync.js、goalwk.js、fields.js、skew.js（兩台同步的亂數測試，skew 是手機時間亂跳）；用法看那裡的 README.md
 - [ ] 用 Playwright `browser_snapshot` 或截圖確認視覺正確
   - 本機開啟方式：`mcp__playwright__browser_navigate` → `file:///Users/ypc25383230/Desktop/ypc_agent/personal/life_rpg/life_tracker.html`
 

@@ -123,7 +123,7 @@ body{padding-bottom:calc(var(--n-nav) + env(safe-area-inset-bottom))}
 .nv-step{position:relative;width:48px;height:48px;border-radius:50%;border:0;background:var(--n-track);font-size:18px;font-weight:700;cursor:pointer;transition:background .2s .06s}
 .nv-step.on{background:var(--n-ink);color:var(--n-ground)!important}
 .nv-money{display:flex;align-items:center;gap:14px}
-.nv-money label{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;border-bottom:2px solid var(--n-edge);font-size:17px;color:var(--n-ink2)}
+.nv-money label{flex:1;min-width:0;overflow-wrap:anywhere;display:flex;align-items:baseline;gap:8px;border-bottom:2px solid var(--n-edge);font-size:17px;color:var(--n-ink2)}
 .nv-money label:focus-within{border-color:var(--n-coral)}
 .nv-money input{flex:1;min-width:0;border:0;background:none;padding:2px 0 4px;font-size:32px;font-weight:700;line-height:1.2;color:var(--n-ink)!important;-moz-appearance:textfield;appearance:textfield}
 :is(.nv-v,.tl-sheet) :is(.nv-ln,.nv-money input):focus-visible{outline:none}
@@ -138,7 +138,7 @@ body{padding-bottom:calc(var(--n-nav) + env(safe-area-inset-bottom))}
 .nv-more summary::-webkit-details-marker{display:none}
 .nv-more summary::after{content:'';width:10px;height:10px;border:solid var(--n-ink2);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-3px,-3px);transition:transform .2s}
 .nv-more[open] summary::after{transform:rotate(225deg) translate(-3px,-3px)}
-.nv-more>div{display:grid;gap:26px;padding:12px 0 4px}
+.nv-more>div{display:grid;grid-template-columns:minmax(0,1fr);gap:26px;padding:12px 0 4px}
 .nv-savebar{position:sticky;bottom:calc(var(--n-nav) + env(safe-area-inset-bottom));z-index:4;margin:-6px -22px 0;padding:10px 22px 14px;background:var(--n-ground)}
 .nv-more .nv-lb{font-size:17px;margin-bottom:8px}
 
@@ -209,7 +209,7 @@ body{padding-bottom:calc(var(--n-nav) + env(safe-area-inset-bottom))}
 .nv-sec h3{font-size:17px;font-weight:700;line-height:1.4;margin:26px 0 6px}
 .nv-p{margin-top:6px;font-size:16px;line-height:1.6;color:var(--n-ink2);text-wrap:pretty}
 .nv-p.flat{margin-top:0}
-.nv-u{font-family:var(--n-sys);font-weight:500}
+.nv-u{font-family:var(--n-sys);font-weight:500;overflow-wrap:anywhere}
 .nv-nb{white-space:nowrap}
 :is(.nv-p,.nv-tm,.nv-why,.nv-hint,.nv-foot>span,.tl-sheet p){word-break:keep-all;overflow-wrap:anywhere}
 .nv-h1{font-size:34px;font-weight:700;line-height:42px;margin-top:18px;font-variant-numeric:tabular-nums}
@@ -252,7 +252,8 @@ input.nv-ln{min-height:43.5px}:is(input,select).nv-ln{field-sizing:fixed}
 .nv-dot.was{fill:var(--n-edge);stroke:var(--n-ground);stroke-width:2.5}
 .nv-r8{fill:none;stroke:var(--n-edge);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:.1 6}
 .nv-then{fill:var(--n-edge);fill-opacity:.34;stroke:none}
-.nv-rl{position:absolute;display:grid;justify-items:center;min-width:44px;min-height:44px;padding:0 2px;background:none;border:0;font-size:15px;line-height:20px;color:var(--n-ink2)!important;white-space:nowrap;cursor:pointer}
+.nv-rl{position:absolute;display:grid;width:max-content;place-items:start center;min-width:44px;min-height:44px;padding:0 2px;background:none;border:0;font-size:15px;line-height:20px;color:var(--n-ink2)!important;white-space:nowrap;cursor:pointer}
+.nv-rl span{white-space:normal;overflow-wrap:anywhere;text-wrap:balance}
 .nv-rl b{font-size:20px;font-weight:800;line-height:24px;color:var(--n-ink);font-variant-numeric:tabular-nums}
 .nv-rl small{font-size:14px;font-weight:500;line-height:18px;font-variant-numeric:tabular-nums}.nv-rl small:empty{display:none}
 .nv-rl.up small{font-weight:700;color:var(--n-ink)}
@@ -334,7 +335,7 @@ span.nv-ck{cursor:default}
 .nv-aim{display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;padding:9px 0}
 .nv-ab{display:block;min-width:0;width:100%;min-height:44px;padding:0;background:none;border:0;text-align:left;cursor:pointer}
 .nv-al{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.nv-al{flex-wrap:wrap}.nv-al .nv-tt{flex:1 1 6em;min-width:0}.nv-al b{flex:none;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.nv-al{flex-wrap:wrap}.nv-al .nv-tt{flex:1 1 6em;min-width:0}.nv-al b{flex:none;max-width:100%;overflow-wrap:anywhere;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
 .nv-ab .nv-bar{margin:6px 0 5px}.nv-ab .nv-tm{display:block}
 .nv-aim.done .nv-tt{color:var(--n-ink2)}.nv-aim .nv-ck{width:54px;margin:0;justify-content:center}
 .nv-ed.fill{background:var(--n-ink);border-color:var(--n-ink);color:var(--n-ground)!important}
@@ -402,6 +403,7 @@ span.nv-ck{cursor:default}
 .nv-wkd li>.nv-tm{display:block;margin-bottom:8px}
 .nv-more summary span{margin-left:auto;margin-right:16px;font-size:15px;font-weight:500;color:var(--n-ink2)}
 .nv-sec .nv-more h3:first-child{margin-top:0}
+#hsBody .nv-rules dt{max-width:68%}
 .nv-rules small{margin-left:10px;font-size:14px;color:var(--n-ink2)}
 .nv-sec .nv-rules dd{overflow-wrap:anywhere}
 .nv-rules b{font-weight:700;color:var(--n-ink);font-variant-numeric:tabular-nums}
@@ -958,7 +960,7 @@ function applyTheme(){
 }
 
 const SK='life_rpg_yu3';
-var _fbUser=null,_syncState='idle',_syncTimer=null,_snapshotUnsub=null,_syncError='';
+var _fbUser=null,_syncState='idle',_syncTimer=null,_snapshotUnsub=null,_syncError='',_syncSeq=0,_syncWait=0;
 function db(){
   const DEF={daily:{},weekly:{},monthly:{},yearly:{},tasks:[]};
   try{return JSON.parse(TLS.getItem(SK))||DEF;}catch{return DEF;}
@@ -967,22 +969,47 @@ const dbRO=()=>db(); // 試版用暫時換掉 db 的方式試算（nvSim、nvSam
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 // 同步用：每筆資料蓋 _u（最後修改時間），刪除留墓碑 _del，合併時以新的為準
 const _SYNC_MAPS=['daily','weekly','monthly','yearly'],_SYNC_BADGES=['achievements','milestones'];
-// 內容簽章：忽略 _u、key 排序（Firestore 回傳的欄位順序不固定）
-function _sig(o){return JSON.stringify(o,(k,v)=>k==='_u'?undefined:(v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v));}
+// 內容簽章：忽略 _u 和 _t、key 排序（Firestore 回傳的欄位順序不固定）
+function _sig(o){return JSON.stringify(o,(k,v)=>k==='_u'||k==='_t'?undefined:(v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v));}
+// 每日、週、月紀錄一題一題合併：兩台裝置（或兩個分頁）改了同一天的不同題，兩邊都留；同一題才看誰比較晚改。+ 連在一起的算同一題
+const _Q={
+  daily:['exercise','sleep','fried','phoneOK','mood','moodTags','gratitude','discomfort','spendAmount+spendDetail+spendCategory','workDone','workState','workTomorrow','workScore','socialToday+socialWith+socialNote'],
+  weekly:['learning_note+learning','work_note','social_note','mental_note+reflection'],
+  monthly:['saving','finance_report','health_goal_met','work_goal_met','social_goal_met','monthly_review_note','health_goal_note','work_goal_note','social_goal_note']
+};
+for(const k in _Q)_Q[k]=_Q[k].map(x=>x.split('+'));
+const _ts=e=>e?._u||Date.parse(e?.savedAt||'')||0;
+const _blank=v=>v===undefined||v===null||v===''||(Array.isArray(v)&&v.every(_blank)),_same=(a,b)=>_blank(a)?_blank(b):_sig(a)===_sig(b);
+// _t＝每一題最後改的時間，照 _Q 的順序排成一個字串（拆成很多欄會用掉 Firestore 的索引）。空的＝和整筆的 _u 一樣，從來沒填過的算 0
+// 沒有 _t＝v19 以前存的，分不出「清掉的」和「沒填過的」：兩邊都是舊的就照舊整筆取較新的（見 _mergeData 的 pick）
+const _tDef=(r,g)=>g.every(k=>_blank(r[k]))?0:_ts(r);
+const _tGet=(r,Q)=>{const t=(r?._t||'').split(',');return Q.map((g,i)=>!r?0:t[i]?+t[i]:_tDef(r,g));};
+const _tSet=(r,Q,T)=>{const s=Q.map((g,i)=>T[i]===_tDef(r,g)?'':T[i]);r._t=s.some(x=>x!=='')?s.join(','):'';};
+const _take=(to,from,g)=>g.forEach(k=>{if(from[k]===undefined)delete to[k];else to[k]=from[k];});
+// 表單載入以後，別台裝置或別的分頁又存過同一筆：自己沒動過的題目用現在存的（cur），才不會拿舊畫面蓋掉。base＝表單載入時的樣子
+function _onlyMine(name,rec,cur,base){
+  if(base&&_sig(cur)!==_sig(base))_Q[name].forEach(g=>{if(g.every(k=>_same(rec[k],base[k])))_take(rec,cur,g);});
+  return rec;
+}
 function _stamp(prev,d){
-  const now=Date.now();
+  // 蓋的時間一定比這一筆原本的晚：手機時間調快過，調回來以後改的才不會被當成舊的蓋回去
+  const now=Date.now(),after=(o,key)=>Math.max(now,_ts(o)+1,(d._del[key]||0)+1),gone=(o,key)=>{d._del[key]=Math.max(now,_ts(o));};
   d._del={...(prev._del||{}),...(d._del||{})};
   _SYNC_MAPS.forEach(k=>{
     const p=prev[k]||{},n=d[k]||{};
-    Object.keys(n).forEach(key=>{if(n[key]&&typeof n[key]==='object'&&(!p[key]||_sig(p[key])!==_sig(n[key])))n[key]._u=now;});
-    Object.keys(p).forEach(key=>{if(!(key in n))d._del[k+':'+key]=now;});
+    Object.keys(n).forEach(key=>{
+      const r=n[key],o=p[key],Q=_Q[k];if(!r||typeof r!=='object'||(o&&_sig(o)===_sig(r)))return;
+      const T=Q&&_tGet(o,Q);r._u=after(o,k+':'+key);
+      if(Q)_tSet(r,Q,Q.map((g,i)=>g.every(x=>_same(o?.[x],r[x]))?T[i]:r._u));
+    });
+    Object.keys(p).forEach(key=>{if(!(key in n))gone(p[key],k+':'+key);});
   });
-  _SYNC_BADGES.forEach(k=>{const p=prev[k]||{},n=d[k]||{};Object.keys(n).forEach(x=>{if(n[x]&&typeof n[x]==='object'&&_sig(p[x])!==_sig(n[x]))n[x]._u=now;});});
+  _SYNC_BADGES.forEach(k=>{const p=prev[k]||{},n=d[k]||{};Object.keys(n).forEach(x=>{if(n[x]&&typeof n[x]==='object'&&_sig(p[x])!==_sig(n[x]))n[x]._u=after(p[x],k+':'+x);});});
   const stampList=(pl,nl,pre)=>{
     const pm={};(pl||[]).forEach(x=>{if(x&&x.id)pm[x.id]=x;});
     const ids=new Set();
-    (nl||[]).forEach(x=>{if(!x||!x.id)return;ids.add(x.id);if(!pm[x.id]||_sig(pm[x.id])!==_sig(x))x._u=now;});
-    Object.keys(pm).forEach(id=>{if(!ids.has(id))d._del[pre+id]=now;});
+    (nl||[]).forEach(x=>{if(!x||!x.id)return;ids.add(x.id);if(!pm[x.id]||_sig(pm[x.id])!==_sig(x))x._u=after(pm[x.id],pre+x.id);});
+    Object.keys(pm).forEach(id=>{if(!ids.has(id))gone(pm[id],pre+id);});
   };
   stampList(prev.tasks,d.tasks,'task:');
   const goalList=g=>['w','m','y'].flatMap(p=>Object.values((g||{})[p]||{}).flat());
@@ -1766,7 +1793,7 @@ function generateMonthReportText(mkey){
 const MS={saving:null,finance_report:null,health_goal_met:null,work_goal_met:null,social_goal_met:null};
 let editDay=dk(),settleWk='',settleMk='';
 
-let _wKey='',_mKey='';const _keepUnsaved=()=>{}; // 換日和還沒存的內容由 trial.js 接手（點了就存、nvDrafts）
+let _wKey='',_mKey='';let _wBase=null,_mBase=null;const _keepUnsaved=()=>{}; // 換日和還沒存的內容由 trial.js 接手（點了就存、nvDrafts）
 
 // 月結算的按鈕、黃框、「尚未選擇」都照 MS 畫
 
@@ -1789,7 +1816,7 @@ function saveWeekly(){
   if(sn)saved.social_note=sn;else delete saved.social_note;
   saved.mental_note=mn;
   delete saved.reflection;
-  data.weekly[swk]=saved;
+  data.weekly[swk]=_onlyMine('weekly',saved,prev,_wKey===swk?_wBase:null);
   dbS(data);_wKey='';_keepUnsaved();
   checkAndUnlockMilestones();
   go('home');showToast(swk===wk()?'📅 本週結算已儲存':`📅 ${wkLabel(swk)} 結算已儲存`);
@@ -1802,7 +1829,7 @@ function saveMonthly(){
   const mhNote=document.getElementById('mHealthGoalNote').value.trim();
   const mwNote=document.getElementById('mWorkGoalNote').value.trim();
   const msNote=document.getElementById('mSocialGoalNote').value.trim();
-  data.monthly[smk]={saving:MS.saving??null,finance_report:MS.finance_report??null,health_goal_met:MS.health_goal_met??null,work_goal_met:MS.work_goal_met??null,social_goal_met:MS.social_goal_met??null,monthly_review_note:mrvNote||undefined,health_goal_note:mhNote||undefined,work_goal_note:mwNote||undefined,social_goal_note:msNote||undefined,xp:prev.xp||0,savedAt:new Date().toISOString()};
+  data.monthly[smk]=_onlyMine('monthly',{saving:MS.saving??null,finance_report:MS.finance_report??null,health_goal_met:MS.health_goal_met??null,work_goal_met:MS.work_goal_met??null,social_goal_met:MS.social_goal_met??null,monthly_review_note:mrvNote||undefined,health_goal_note:mhNote||undefined,work_goal_note:mwNote||undefined,social_goal_note:msNote||undefined,xp:prev.xp||0,savedAt:new Date().toISOString()},prev,_mKey===smk?_mBase:null);
   dbS(data);_mKey='';_keepUnsaved();
   go('home');showToast(smk===mk()?'🗓️ 本月結算已儲存':`🗓️ ${parseInt(smk.slice(5))} 月結算已儲存`);
 }
@@ -2123,14 +2150,22 @@ function _mergeData(local,cloud){
   // 刪除墓碑：兩邊聯集，同一筆取較晚時間
   const del={...(local._del||{})};
   Object.entries(cloud._del||{}).forEach(([k,t])=>{if(!(del[k]>=t))del[k]=t;});
-  const ts=e=>e?._u||Date.parse(e?.savedAt||'')||0;
-  const alive=(key,e)=>!(del[key]>=ts(e)&&del[key]);
-  // 兩邊都有：取 _u 較新的；都沒 _u（舊資料）→ 雲端為準
-  const pick=(l,c)=>!l?c:!c?l:(ts(l)>ts(c)?l:c);
+  const alive=(key,e)=>!(del[key]>=_ts(e)&&del[key]);
+  // 兩邊都有：以 _u 較新的為底（都沒 _u 的舊資料 → 雲端為準），每一題再換成比較晚改的那邊
+  const pick=(name,l,c)=>{
+    if(!l||!c)return l||c;
+    if(l._u&&l._u===c._u&&l.savedAt===c.savedAt&&(l._t||'')===(c._t||''))return c; // 時間都一樣＝同一份，不用逐題比（幾年份的資料才不會慢）
+    const n=_ts(l)>_ts(c)?l:c,o=n===l?c:l,Q=_Q[name];if(!Q||(l._t===undefined&&c._t===undefined)||_sig(l)===_sig(c))return n;
+    const A=_tGet(n,Q),B=_tGet(o,Q),out={...n};
+    // 一樣晚就用 n 的；n 空白才補 o 的（兩邊都空白不能換，'' 和 null 換來換去，兩台會一直互傳）
+    const T=Q.map((g,i)=>{const no=r=>g.every(k=>_blank(r[k]));if(B[i]>A[i]||(B[i]===A[i]&&no(n)&&!no(o)))_take(out,o,g);return Math.max(A[i],B[i]);});
+    if((o.xp||0)>(n.xp||0))_take(out,o,['xp','retroactive']); // 當天就記的那台有 XP，不會因為另一台補記就沒了
+    _tSet(out,Q,T);return out;
+  };
   function mergeMap(name){
     const l=local[name]||{},c=cloud[name]||{},out={};
     new Set([...Object.keys(l),...Object.keys(c)]).forEach(k=>{
-      const v=pick(l[k],c[k]);
+      const v=pick(name,l[k],c[k]);
       if(alive(name+':'+k,v))out[k]=v;
     });
     return out;
@@ -2174,29 +2209,39 @@ function _mergeData(local,cloud){
 
 function _scheduleSyncToCloud(){
   if(!_fbUser||!_fs)return;
-  _syncState='syncing';renderSyncStatus();
+  _syncSeq++;_syncWait=15e3;_syncState='syncing';renderSyncStatus();
   clearTimeout(_syncTimer);
-  _syncTimer=setTimeout(async()=>{
-    try{
-      // 交易：先讀雲端、合併後再寫，避免蓋掉另一台裝置剛寫入的資料
-      const ref=_userDoc();
-      const merged=await _fs.runTransaction(async tx=>{
-        const snap=await tx.get(ref);
-        const m=JSON.parse(JSON.stringify(snap.exists?_mergeData(db(),snap.data()):db()));
-        tx.set(ref,m);
-        return m;
-      });
-      _applyMerged(merged);
-      _syncState='synced';_syncError='';
-    }catch(e){_syncState='error';_syncError=e.message||String(e);}
-    renderSyncStatus();
-  },1500);
+  _syncTimer=setTimeout(_pushToCloud,1500);
+}
+async function _pushToCloud(){
+  clearTimeout(_syncTimer);_syncTimer=null;
+  if(!_fbUser||!_fs)return;
+  const my=_syncSeq;let state='synced',err='';
+  try{
+    // 交易：先讀雲端、合併後再寫，避免蓋掉另一台裝置剛寫入的資料
+    const ref=_userDoc();
+    const merged=await _fs.runTransaction(async tx=>{
+      const snap=await tx.get(ref);
+      const m=JSON.parse(JSON.stringify(snap.exists?_mergeData(db(),snap.data()):db()));
+      tx.set(ref,m);
+      return m;
+    });
+    _applyMerged(_mergeData(db(),merged)); // 上傳的這段時間可能又存了別的：合在一起，不能直接換成剛上傳的那份
+  }catch(e){state='error';err=e.message||String(e);}
+  if(my===_syncSeq){ // 後面還有要傳的，等最後一次傳完才說已同步
+    _syncState=state;_syncError=err;
+    if(state==='error'&&!_syncTimer)_syncTimer=setTimeout(_pushToCloud,_syncWait=Math.min(_syncWait*2,18e5)); // 沒傳成功：30 秒後自己再試，再不行越等越久（最多半小時），不會一直用網路
+  }
+  renderSyncStatus();
 }
 
 // 合併結果與本機不同時才寫回並重繪
 function _applyMerged(merged){
   if(_sig(merged)===_sig(db()))return;
   TLS.setItem(SK,JSON.stringify(merged));
+  _redraw();
+}
+function _redraw(){
   renderHome();
   const _av=document.querySelector('.view.active')?.id;
   if(_av==='view-tasks')renderTasks();
@@ -2223,6 +2268,7 @@ function _setupRealtimeSync(){
   });
 }
 window.addEventListener('online',()=>{if(_fbUser)_scheduleSyncToCloud();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&_syncTimer)_pushToCloud();}); // 存完馬上切走或關掉：手機會停住計時器，還沒傳的現在就傳
 
 
 
@@ -2426,12 +2472,14 @@ function nvRadar(id,keyId,edit){ // edit＝點開時也列出這一項的目標�
   host.innerHTML='<svg aria-hidden="true"><path class="nv-rax"/><path class="nv-rax on"/><path class="nv-r8"/><path class="nv-then"/><path class="nv-line"/><g></g></svg>'+DIMS.map((d,i)=>`<button type="button" class="nv-rl" data-i="${i}" aria-expanded="false" aria-controls="${keyId}"><span></span><b></b><small></small></button>`).join('');
   const $=c=>host.querySelector(c),svg=$('svg'),g=$('g'),lb=[...host.querySelectorAll('.nv-rl')];
   for(let i=0;i<6;i++){const c=document.createElementNS(NS,'circle');c.setAttribute('class',i?'nv-dot':'nv-dot was');g.appendChild(c);} // 第一個＝選到那項以前的位置
-  let W=0,cx=0,cy=0,R=0,st=null,raf=0,cur=null,pick=-1;
+  let W=0,cx=0,cy=0,R=0,nm='',st=null,raf=0,cur=null,pick=-1;const names=()=>DIMS.map(d=>d.label).join('|');
   const P=(i,v)=>{const a=-Math.PI/2+i*Math.PI*2/5,q=R*Math.min(NV_RMAX,Math.max(0,v))/NV_RMAX;return[cx+q*Math.cos(a),cy+q*Math.sin(a)];},axis=i=>`M${cx} ${cy}L${P(i,NV_RMAX).map(n=>n.toFixed(1)).join(' ')}`;
   const poly=v=>'M'+v.map((x,i)=>P(i,x).map(n=>n.toFixed(1)).join(' ')).join('L')+'Z';
   function size(){
-    W=host.clientWidth;const lw=Math.min(5,Math.max(2,...DIMS.map(d=>[...d.label].length)))*15+16;
-    R=Math.max(60,Math.min(128,(W/2-lw-10)/.951));cx=W/2;cy=70+R;const H=cy+R*.81+74;
+    W=host.clientWidth;nm=names();const lw=Math.min(5,Math.max(2,...DIMS.map(d=>[...d.label].length)))*15+16;
+    R=Math.max(60,Math.min(128,(W/2-lw-10)/.951));cx=W/2;
+    const side=cx-R*.951+10,low=R*1.17-6;lb.forEach((b,i)=>{b.style.maxWidth=[W,side,low,low,side][i]+'px';b.firstChild.textContent=nvL(DIMS[i].key);}); // 名字太長就折行：左右不超出畫面，下面兩個不碰在一起
+    const more=(...I)=>Math.max(...I.map(i=>lb[i].firstChild.offsetHeight-20)),H=(cy=70+R+more(0))+R*.81+74+more(2,3);
     svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);
     $('.nv-rax').setAttribute('d',[0,1,2,3,4].map(axis).join(''));
     $('.nv-r8').setAttribute('d',poly([8,8,8,8,8]));
@@ -2449,7 +2497,7 @@ function nvRadar(id,keyId,edit){ // edit＝點開時也列出這一項的目標�
   function choose(i){pick=pick===i?-1:i;lb.forEach((x,j)=>x.setAttribute('aria-expanded',j===pick));draw();key();if(pick>=0)nvReveal('#'+keyId,'#'+id,-10);}
   function set(o,ms=0,grow){
     if(!host.clientWidth)return;
-    if(host.clientWidth!==W)size();
+    if(host.clientWidth!==W||names()!==nm)size();
     cur=o;const arr=x=>DIMS.map(d=>x[d.key]),z={now:arr(o.now),then:o.then?arr(o.then):null};
     lb.forEach((b,i)=>{ // 這週還沒開始記：先寫上週的分數
       const k=DIMS[i].key,v=o.none?o.then&&o.then[k]:o.now[k],d=o.then&&!o.none?nv1(o.now[k]-o.then[k]):null,[n,s,c]=b.children;
@@ -2467,8 +2515,8 @@ function nvRadar(id,keyId,edit){ // edit＝點開時也列出這一項的目標�
     const b=e.target.closest('.nv-rl'),q=host.getBoundingClientRect();if(!cur)return;
     choose(b?+b.dataset.i:(Math.round((Math.atan2(e.clientY-q.top-cy,e.clientX-q.left-cx)+Math.PI/2)/(Math.PI*2/5))+5)%5);
   });
-  box.addEventListener('click',e=>{if(!e.target.closest('[data-shut]'))return;const i=pick;choose(i);lb[i].focus({preventScroll:true});});
-  return{set,host,shut(){pick=-1;}};
+  box.addEventListener('click',e=>{if(!e.target.closest('[data-shut]'))return;const i=pick;if(i<0)return;choose(i);lb[i].focus({preventScroll:true});});
+  return{set,host,shut(){pick=-1;box.innerHTML='';}};
 }
 
 let ngMode='start',ngR=null,ngSeen=false;
@@ -2710,12 +2758,13 @@ function nvSrcOf(title,target,unit){ // 名稱拿掉「20 天」，剩下的字
   return Object.keys(NV_SRC).find(k=>(target!=null||k==='spend')&&(NV_SRCU[k]||/^(天|日|次)?$/).test(u)&&T.some(x=>NV_SRC[k][1].test(x)))||'';
 }
 const nvSrc=g=>g.linkedDaily===undefined?nvSrcOf(g.title,g.target,g.unit):g.linkedDaily; // 自己選過就照選的
+const nvPlain=h=>{const e=document.createElement('textarea');e.innerHTML=h;return e.value;}; // HTML 變回純文字（訊息用）
 const nvFmt=n=>(+(+n).toFixed(1)).toLocaleString('en-US');
 const nvEnd=(p,k)=>p==='w'?wDays(k)[6]:p==='m'?`${k}-${String(new Date(+k.slice(0,4),+k.slice(5),0).getDate()).padStart(2,'0')}`:`${k}-12-31`; // 一段時間的最後一天
 const nvIn=(p,k)=>{const D=db().daily,t=dk();return(p==='w'?wDays(k).filter(d=>D[d]):Object.keys(D).filter(d=>d.startsWith(k))).filter(d=>d<=t);}; // 那段時間有記的日子
 // v＝現在、t＝目標、full＝可以打勾了、num＝幾分之幾、say＝還差多少。沒有數字的目標（升遷）沒有進度
 function nvProg(p,g,key=nvPKey(p)){
-  const k=nvSrc(g),data=db(),D=data.daily,days=nvIn(p,key),end=nvEnd(p,key),today=dk(),over=end<today||(end===today&&!!D[today]),u=g.unit||'',f=nvFmt;
+  const k=nvSrc(g),data=db(),D=data.daily,days=nvIn(p,key),end=nvEnd(p,key),today=dk(),over=end<today||(end===today&&!!D[today]),u=esc(g.unit||''),f=nvFmt; // num、say 是要放進畫面的 HTML
   const money=k==='spend'||u==='元',N=x=>money?nvNT(x):`${f(x)}\u00a0${u}`,out=(v,t,o)=>({auto:!!k,k,v,t,pct:Math.max(0,Math.min(100,v/t*100)),...o});
   const y=p==='w'?getYk(key):key.slice(0,4),t=g.target??(k==='spend'?p==='w'?weekBudget(y,data):monthBudget(y,data)*(p==='m'?1:12):null);if(!(t>0))return null;
   if(nvIsAvg(k)){const L=days.map(d=>D[d][k]).filter(Boolean),v=L.length?nv1(L.reduce((a,b)=>a+b,0)/L.length):0;return out(v,t,{num:v?`平均 ${v.toFixed(1)}\u00a0分`:'還沒記',full:over&&v>=t,say:!v?'':v>=t?`有到 ${f(t)}\u00a0分`:`離 ${f(t)}\u00a0分還差 ${nvFmt(t-v)}`});}
@@ -2762,7 +2811,7 @@ function nvNowAdd(n){const el=document.getElementById('nvNowIn');el.value=+(nvNo
 function nvNowSave(f,p,id){const v=nvNowV(document.getElementById('nvNowIn'));document.getElementById('nvSheet').close();nvNowSet(p,id,v);}
 function nvNowSet(p,id,v){ // 只記進度；到了也不會自己打勾，分數和 XP 等你按
   const d=db(),g=_goalStore(d,p,nvPKey(p)).find(x=>x.id===id);if(!g)return;
-  g.now=Math.max(0,+(+v).toFixed(1));dbS(d);nvRedraw();const q=nvProg(p,g);if(q)showToast(q.full&&!nvGOn(g,nvPKey(p))?'做到了，點「打勾」就加分':`記好了，${q.say}`);
+  g.now=Math.max(0,+(+v).toFixed(1));dbS(d);nvRedraw();const q=nvProg(p,g);if(q)showToast(q.full&&!nvGOn(g,nvPKey(p))?'做到了，點「打勾」就加分':`記好了，${nvPlain(q.say)}`);
 }
 function ngTick(p,id,key=nvPKey(p)){
   _goalPeriod=p;nvQuiet(()=>toggleGoalComplete(id,key));
@@ -2808,7 +2857,7 @@ function nvGoal(p,id,k){
   _goalPeriod=p;_goalDims=g?[...goalDims(g)]:[k||'health'];ngByOwn=!!g&&g.linkedDaily!==undefined;ngE=g?{p,key:nvPKey(p),id,n:x?x.v:null,c:!x||x.v<1000||x.t.includes(',')}:null;
   const dims='<fieldset><legend>算在哪一項？</legend><div class="nv-tags" id="goalDimChips"></div></fieldset>',v=q=>esc(g&&g[q]!=null?g[q]:'');
   const what=`<label><span class="nv-lb">想做到什麼？</span><input class="nv-ln" type="text" id="goalTitle" placeholder="例如：運動 20 天" enterkeyhint="done" onkeydown="nvDone(event)" oninput="ngSync(this)" value="${v('title')}"></label>
-<div class="nv-two"><label><span class="nv-lb">數字</span><input class="nv-ln" type="number" id="goalTarget" step="any" inputmode="decimal" placeholder="可以不寫" oninput="ngSync(this)" value="${v('target')}"></label><label><span class="nv-lb">單位</span><input class="nv-ln" type="text" id="goalUnit" placeholder="天、元、次" oninput="ngBy()" value="${v('unit')}"></label></div>
+<div class="nv-two"><label><span class="nv-lb">數字</span><input class="nv-ln" type="number" id="goalTarget" step="any" inputmode="decimal" placeholder="可以不寫" oninput="ngSync(this)" value="${v('target')}"></label><label><span class="nv-lb">單位</span><input class="nv-ln" type="text" id="goalUnit" maxlength="10" placeholder="天、元、次" oninput="ngBy()" value="${v('unit')}"></label></div>
 <label id="ngByL"><span class="nv-lb">進度怎麼算？</span><select class="nv-ln" id="goalBy" onchange="ngBy(true)"><option value="">自己填</option>${Object.entries(NV_SRC).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('')}</select></label>
 <label id="ngNowL"><span class="nv-lb">目前做到多少？</span><input class="nv-ln" type="number" id="goalNow" step="any" min="0" inputmode="decimal" placeholder="0" value="${v('now')}"></label>
 <p class="nv-hint" id="ngByH"></p>`;
@@ -2821,7 +2870,7 @@ function ngForm(){const v=i=>document.getElementById(i).value.trim();return{titl
 function ngBy(own){ // 打名稱的時候就先認：認得出來的跟著紀錄算，認不出來的自己填
   if(own)ngByOwn=true;const e=document.getElementById('goalBy'),f=ngForm();if(!ngByOwn)e.value=nvSrcOf(f.title,f.target,f.unit);
   const k=e.value,has=f.target>0||k==='spend',q=has&&nvProg(_goalPeriod,{...f,linkedDaily:k,now:0});
-  document.getElementById('ngByL').hidden=!has;document.getElementById('ngNowL').hidden=!has||!!k;nvText('ngByH',!has?'沒有寫數字的目標，做到了自己打勾。':k&&q?`跟著每日紀錄算，不用自己填。現在 ${q.num}。`:'');
+  document.getElementById('ngByL').hidden=!has;document.getElementById('ngNowL').hidden=!has||!!k;nvHtml('ngByH',!has?'沒有寫數字的目標，做到了自己打勾。':k&&q?`跟著每日紀錄算，不用自己填。現在 ${q.num}。`:'');
 }
 function ngPeriod(p){_goalPeriod=p;nvSegOn('ngPer',p);renderGoalTemplates();ngBy();}
 function ngSync(el){ngSyncN(el);ngBy();}
@@ -2856,7 +2905,7 @@ function nvBudSet(f,v,slide){
   r.style.setProperty('--v',Math.max(0,Math.min(1,(x-5000)/(r.max-5000))));f.querySelector('.nv-hint').textContent=x?`一週大約 ${nvNT(_perWeek(x))}，沒超過就拿滿 10 分。`:'填一個大於 0 的數字。';
 }
 function nvBudSave(f){ // 和正式版的 saveYearly 存一樣的東西
-  const v=+f.querySelector('input').value,s=document.getElementById('nvSheet');if(!v){showToast('填一個大於 0 的數字');return;}
+  const e=f.querySelector('input'),v=+e.value,s=document.getElementById('nvSheet');if(!v){showToast('填一個大於 0 的數字');return;}e.defaultValue=v;
   const d=db();d.yearly[yk()]={...(d.yearly[yk()]||{}),monthly_budget:v,savedAt:new Date().toISOString()};dbS(d);
   if(s.open){s.close();nvRedraw();}showToast('每月預算改好了');
 }
@@ -2891,7 +2940,7 @@ function shiftSettleWk(n){
   if(curST==='m'){const m=n<0?prevMk(nsMo()):nextMk(nsMo());if(m<=mk()){settleMk=m;renderSettle();}return;}
   const w=n<0?prevWk(settleWk||wk()):nextWk(settleWk||wk());if(w>wk())return;settleWk=w;renderSettle();
 }
-function nsDraft(){const o={};document.querySelectorAll('#nsBody textarea').forEach(t=>o[t.id]=t.value);if(curST==='m')o.MS=Object.fromEntries(Object.entries(MS).filter(([k,x])=>!nsPre[k]&&(x!==null||k in nsPre)));nvSetDraft(nsKey(),o);nsSync();} // 草稿只記他自己的答案，先幫他選的重畫時照紀錄再看一次
+function nsDraft(){const o={};document.querySelectorAll('#nsBody textarea').forEach(t=>o[t.id]=t.value);if(curST==='m')o.MS=Object.fromEntries(Object.entries(MS).filter(([k,x])=>!nsPre[k]&&(x!==null||k in nsPre)));o._b=curST==='w'?_wBase:_mBase;nvSetDraft(nsKey(),o);nsSync();} // 草稿只記他自己的答案，先幫他選的重畫時照紀錄再看一次
 function nsSync(){
   const data=db(),dirty=!!nvDrafts()[nsKey()],m=nsMo(),saved=!!(curST==='w'?data.weekly[settleWk||wk()]:data.monthly[m])&&!dirty;
   document.querySelectorAll('#nsBody [data-m]').forEach(b=>b.setAttribute('aria-pressed',String(MS[b.dataset.m])===b.dataset.v));
@@ -2919,7 +2968,8 @@ function renderSettle(){nvFast(()=>{
   document.querySelectorAll('#nsBody textarea').forEach(nvGrow);
 });}
 function nsWeek(w,cur){
-  const data=db(),W=nvDrafts()['w:'+w]||{},o=data.weekly[w]||{},days=wDays(w),now=w===cur,s=calcWeek(w),n=days.filter(d=>data.daily[d]).length,name=now?'這週':w===prevWk(cur)?'上週':'那週',v=(id,k)=>W[id]===undefined?o[k]:W[id];
+  const data=db(),W=nvDrafts()['w:'+w]||{},o=data.weekly[w]||{},B=W._b,days=wDays(w),now=w===cur,s=calcWeek(w),n=days.filter(d=>data.daily[d]).length,name=now?'這週':w===prevWk(cur)?'上週':'那週',v=(id,k)=>W[id]===undefined||(B&&_same(W[id].trim(),B[k]))?o[k]:W[id];
+  _wKey=w;_wBase=nvDrafts()['w:'+w]?B&&o:o;
   nvText('nsTitle',`${name==='那週'?`第 ${nvWkNo(w)} 週`:name}，${nvWkSpan(w)}`);
   if(!nsR)nsR=nvRidge('nsRidge',false);
   nsLines=(ms=0)=>nsR.set({...nvRoute(now?dk():days[6]),at:-1},ms);nsLines(420);
@@ -2936,8 +2986,9 @@ ${nsTA('wSocialNote','社交心得','','印象最深的一次聊天',v('wSocialN
   nsSync();
 }
 function nsMonth(m){
-  const data=db(),now=m===mk(),name=now?'這個月':m===prevMk(mk())?'上個月':'那個月',M=data.monthly[m]||{},D=nvDrafts()['m:'+m],s=nvMonth(m),days=Object.keys(data.daily).filter(d=>d.startsWith(m)&&d<=dk()),logs=days.map(d=>data.daily[d]),c=f=>logs.filter(f).length,v=(id,k)=>D?D[id]:M[k],goals=now?goalsOf(data,'m',m):((data.goals||{}).m||{})[m]||[];
-  const was=k=>D?D.MS[k]:M[k]??undefined,ticked=k=>{const g=goals.filter(x=>goalDims(x).includes(k));return g.length>0&&g.every(x=>nvGOn(x,m));},pre=D?Object.fromEntries(Object.keys(D.MS).map(k=>[k,false])):{}; // 紀錄裡已經看得出來的先幫他選好：目標打勾了＝達成了、存錢的目標有進度＝有存錢
+  const data=db(),now=m===mk(),name=now?'這個月':m===prevMk(mk())?'上個月':'那個月',M=data.monthly[m]||{},D=nvDrafts()['m:'+m],s=nvMonth(m),days=Object.keys(data.daily).filter(d=>d.startsWith(m)&&d<=dk()),logs=days.map(d=>data.daily[d]),c=f=>logs.filter(f).length,B=D&&D._b,v=(id,k)=>D&&!(B&&_same((D[id]||'').trim(),B[k]))?D[id]:M[k],goals=now?goalsOf(data,'m',m):((data.goals||{}).m||{})[m]||[];
+  _mKey=m;_mBase=D?B&&M:M;
+  const was=k=>D&&!(B&&D.MS[k]!==null&&_same(D.MS[k],B[k]))?D.MS[k]:M[k]??undefined,ticked=k=>{const g=goals.filter(x=>goalDims(x).includes(k));return g.length>0&&g.every(x=>nvGOn(x,m));},pre=D?Object.fromEntries(Object.keys(D.MS).map(k=>[k,false])):{}; // 紀錄裡已經看得出來的先幫他選好：目標打勾了＝達成了、存錢的目標有進度＝有存錢
   NS_G.forEach(([k,key])=>{if(was(key)===undefined&&ticked(k))pre[key]=true;});
   if(was('saving')===undefined&&goals.some(x=>goalDims(x).includes('finance')&&/存|儲蓄|投資/.test(x.title)&&(nvGOn(x,m)||+x.now>0)))pre.saving=true;
   Object.keys(MS).forEach(k=>{MS[k]=was(k)??(pre[k]?true:null);});nsPre=pre;
@@ -3141,7 +3192,7 @@ function nvGot(box,k,id){ // 答應自己的獎勵有沒有真的給：記下日
 }
 function showTierDetail(k,id){
   const data=db(),x=ACHIEVEMENTS.find(a=>a.key===k),t=x.tiers.find(a=>a.id===id),A=(data.achievements||{})[k]||{},on=(A.unlockedTiers||[]).includes(id),n=calcBehaviorProgress(k).accumulated;
-  nvSheet(`${x.label} ${t.days} 天`,`<p>${on?`${(A.unlockedDates||{})[id]||''} 解鎖了${(A.claimed||{})[id]?'':'，記得去領獎勵'}。`:`累積 ${n} 天，再 ${Math.max(0,t.days-n)} 天就到。`}</p>${nvGotBtn('achievements',k,id,on,(A.claimed||{})[id])}${nvRwForm('achievements',k,id,getRewardText(k,id,data))}`);
+  nvSheet(`${x.label} ${t.days} 天`,`<p>${on?`${esc((A.unlockedDates||{})[id]||'')} 解鎖了${(A.claimed||{})[id]?'':'，記得去領獎勵'}。`:`累積 ${n} 天，再 ${Math.max(0,t.days-n)} 天就到。`}</p>${nvGotBtn('achievements',k,id,on,(A.claimed||{})[id])}${nvRwForm('achievements',k,id,getRewardText(k,id,data))}`);
 }
 const nvRwForm=(box,k,id,v)=>`<label><span class="nv-lb">到了要給自己什麼？</span><textarea class="nv-ln" id="nvRw" rows="2" oninput="nvGrow(this)">${esc(v)}</textarea></label><button type="button" class="nv-btn" onclick="nvReward('${box}','${k}','${id}')">存獎勵</button>`;
 function nvReward(box,k,id){
@@ -3150,12 +3201,12 @@ function nvReward(box,k,id){
 }
 function showMilestoneDetail(k,id){
   const data=db(),x=MILESTONES.find(a=>a.key===k),t=x.tiers.find(a=>a.id===id),M=(data.milestones||{})[k]||{},on=(M.unlockedTiers||[]).includes(id),n=x.calc();
-  nvSheet(`${x.label} ${t.weeks} 週`,`<p>${on?`${(M.unlockedDates||{})[id]||''} 解鎖了${(M.claimed||{})[id]?'':'，記得去領獎勵'}。`:`現在連續 ${n} 週，再 ${Math.max(0,t.weeks-n)} 週就到。`}</p>${nvGotBtn('milestones',k,id,on,(M.claimed||{})[id])}${nvRwForm('milestones',k,id,nvMRw(k,t,data))}`);
+  nvSheet(`${x.label} ${t.weeks} 週`,`<p>${on?`${esc((M.unlockedDates||{})[id]||'')} 解鎖了${(M.claimed||{})[id]?'':'，記得去領獎勵'}。`:`現在連續 ${n} 週，再 ${Math.max(0,t.weeks-n)} 週就到。`}</p>${nvGotBtn('milestones',k,id,on,(M.claimed||{})[id])}${nvRwForm('milestones',k,id,nvMRw(k,t,data))}`);
 }
 // ── 發現 ──
 const nfBars=(r,all)=>`<p class="nv-tm">${r.s}</p><ul class="nv-dims" style="--dw:${Math.max(...r.bars.map(b=>[...b[0]].length))+.4}em;--vw:3.4em">${r.bars.map(([n,p,v])=>nvBar(n,p,v)).join('')}</ul>${all||r.tip?`<p class="nv-tm">${all?`用了 ${r.n} 天的紀錄。${r.link?'兩件事常一起出現，不代表誰造成誰。':''}`:''}${r.tip}</p>`:''}`;
 function nvStation(i){ // 打開一個發現；沒指定就是最新的
-  const L=nvFast(nfStations),n=i===undefined?L.length-1:i,o=L[n],x=o.x,p=n?L[n-1].x:null,was=(k,v,m)=>p&&(k!=='mood'||p.mn)?v(p)/m*100:undefined;
+  const L=nvFast(nfStations),n=i===undefined?L.length-1:i,o=L[n];if(!o)return;const x=o.x,p=n?L[n-1].x:null,was=(k,v,m)=>p&&(k!=='mood'||p.mn)?v(p)/m*100:undefined;
   if(n===L.length-1)TLS.setItem(NV_SEEN,L.length);
   nvSheet(o.t,`${o.bars?nfBars(o,true):`<p>${o.s}</p>`}<h3>${nvNb(nvMD(o.from)+'–'+nvMD(o.to))} 記的 7 天</h3><ul class="nv-dims" style="--dw:4.4em;--vw:3.4em">${x.mn?nvBar('心情',x.mood/5*100,x.mood.toFixed(1),was('mood',q=>q.mood,5)):''}${NF_K.map(k=>nvBar(NF_NM[k][0],x[k]/7*100,`${x[k]} 天`,was(k,q=>q[k],7))).join('')}</ul>${p?'<p class="nv-tm">直線是再前面 7 天。</p>':''}`);
   if(nvAt()==='home'){nvTold='';renderHome();}
@@ -3243,7 +3294,7 @@ if(window.visualViewport){const f=()=>{const v=visualViewport,k=Math.max(0,inner
 // ════════════════════════════════
 const NV_DW='日一二三四五六';
 // 一天從凌晨 4 點開始：半夜 12 點多才記的還是算前一天，有 XP、不算補記。週和月也跟著同一個時間換
-const NV_DAY0=4,nvNow=()=>new Date(Date.now()-NV_DAY0*36e5),nvLate=()=>new Date().getHours()<NV_DAY0;
+const NV_DAY0=4,nvNow=()=>{const d=new Date();d.setHours(d.getHours()-NV_DAY0);return d;},nvLate=()=>new Date().getHours()<NV_DAY0;
 {const d=dk,w=wk,m=mk,y=yk;dk=(x=nvNow())=>d(x);wk=(x=nvNow())=>w(x);mk=(x=nvNow())=>m(x);yk=(x=nvNow())=>y(x);}
 editDay=dk();   // 前面的程式一載入就用半夜 12 點算好了，這裡要重算（從捷徑直接開每日頁時會用到）
 const nvStill=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3471,7 +3522,7 @@ function nvHome(){
   nvText('nvLv',`${lv.lv} ${lv.title}`);document.getElementById('nvXp').style.width=lv.pct+'%';
   nvText('nvN',String(nvRecDays().length+(done?0:1)));nvText('nvSay',nvSay());
   if(nvAt()==='home'){
-    nd=nvDrafts()[today]||nvFromLog(data.daily[today]);
+    nd=nvAns(today);
     const m=done?nvMiss(data.daily[today],today):[],full=done&&!m.length&&nd.mood&&nd.did!==false,fresh=done&&nvStn().fresh,up=nvLvNew()&&done&&!fresh,b=document.getElementById('nvGo');
     nvQuick(full&&!nvBusy?[]:done?['mood','did']:['mood']);
     b.hidden=!done;b.classList.toggle('quiet',!fresh&&!up);
@@ -3537,13 +3588,22 @@ function nvFromLog(l={}){
     tags:[...(l.moodTags||[])],gr:(l.gratitude||[]).filter(Boolean).join('\n'),note:l.discomfort||'',who:l.socialWith||'',talk:l.socialNote||'',
     done:l.workDone||'',ws:l.workState||'',tmr:l.workTomorrow||''};
 }
+// 答案裡的 _b＝載入時存著的樣子。載入以後，別的分頁或正式版可能又存過同一天：自己沒動過的照現在存的（now），才不會拿舊畫面蓋掉
+const nvEq=(x,y)=>typeof x==='string'&&typeof y==='string'?x.trim()===y.trim():JSON.stringify(x)===JSON.stringify(y);
+const nvDirty=a=>Object.keys(a._b||{}).some(k=>!nvEq(a[k],a._b[k]));
+function nvMine(a,now){
+  const o={...a},b=a._b,one=['spend','cats','what'];if(!b)return o; // 花費、分類、品項是同一題
+  for(const k in now)if((one.includes(k)?one:[k]).every(q=>nvEq(a[q],b[q])))o[k]=now[k];
+  return o;
+}
+function nvAns(day){const now=nvFromLog(db().daily[day]);return{...nvMine(nvDrafts()[day]||now,now),_b:now};}
 const nvAny=a=>!!(a.mood||a.did!==false||a.work||a.spend!==''||a.tags.length||a.ws||[a.gr,a.note,a.done,a.tmr].some(s=>s.trim()));
 function nvLine(k,label,ph,rows=1){return`<label><span class="nv-lb">${label}</span><textarea class="nv-ln" rows="${rows}" placeholder="${ph}" oninput="nvType('${k}',this)">${esc(nd[k])}</textarea></label>`;}
 function nvChips(k,list){return`<div class="nv-tags">${list.map(([v,t])=>`<button type="button" class="nv-tag t" data-k="${k}" data-v="${v}" onclick="nvPick('${k}','${v}')">${t}</button>`).join('')}</div>`;}
 
 function renderDaily(){
   const data=db(),today=dk(),log=data.daily[editDay],past=editDay<today,w=past?'那天':'今天';
-  nd=nvDrafts()[editDay]||nvFromLog(log);
+  nd=nvAns(editDay);
   nvText('nvDt',`${past?'':'今天，'}${nvMD(editDay)} 星期${NV_DW[nvDay(editDay).getDay()]}`);
   document.getElementById('nvAfter').disabled=!past;
   document.getElementById('nvForm').innerHTML=`${past&&!(log&&log.savedAt)?`<p class="nv-note">補記 ${nvMD(editDay)}，分數照算，只是沒有 XP。</p>`:!past&&!log&&nvLate()?`<p class="nv-note">凌晨\u00a0${NV_DAY0}\u00a0點前都算\u00a0${nvMD(editDay)}，不算補記。</p>`:''}
@@ -3608,7 +3668,7 @@ function nvPrize(now){
 }
 // 把答案寫進紀錄。每天第一次寫 +10 XP；過去的日子第一次寫＝補記，但當天打到一半、隔天才幫忙存的不算（same）
 function nvWrite(day,a,same){
-  const data=db(),today=dk(),old=data.daily[day]||{},first=!old.savedAt,retro=first&&day<today&&!same,xp=getTotalXP(),no=undefined;
+  const data=db(),today=dk(),old=data.daily[day]||{},mine=a;a=nvMine(a,nvFromLog(old));const first=!old.savedAt,retro=first&&day<today&&!same,xp=getTotalXP(),no=undefined;
   const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean),gr=lines(a.gr),amt=a.spend===''?null:+a.spend,R=nvAt()==='home'?nvHomeR:nvDayR,s=R&&R.state();
   data.daily[day]={...old,
     ...(a.did===null?{}:a.did?{exercise:a.ex,sleep:a.sl,fried:!a.diet,phoneOK:a.ph,socialToday:a.so}:{exercise:no,sleep:no,fried:no,phoneOK:no,socialToday:no}),
@@ -3620,13 +3680,14 @@ function nvWrite(day,a,same){
   if((first||day!==today)&&nvWkOf(day)===wk()&&s)nvFrom={full:s.full,to:s.to};
   if(first&&day===today)nvEarned=true;
   _goalKeep(data,day);dbS(data);nvSetDraft(day,null); // 帶過來的目標，有記錄的那一期就存下來
+  if(nd&&day===editDay){const b=mine._b||{};for(const k in b)if(nvEq(nd[k],b[k]))nd[k]=a[k];nd._b=nvFromLog(data.daily[day]);} // 畫面上的答案也換成存好的，正在打的字不動
   const did=()=>(data.tasks||[]).filter(t=>t.linkedDaily&&(t.completedPeriods||[]).includes(getPeriodKey(t.frequency))),had=did();
   if(syncLinkedTasks(data,day)){dbS(data);const t=did().find(t=>!had.includes(t));if(t)showToast(`「${t.title}」也做完了，+${taskXPVal(t.frequency,t.difficulty||'medium')} XP`);}
   checkLevelUp(xp,getTotalXP());nvPrize();
   return{first,retro};
 }
 function nvPick(k,v){
-  if(nvAt()==='home'){nvBusy=true;if(editDay!==dk()){editDay=nvToday=dk();nd=nvFromLog(db().daily[editDay]);}} // 開著過了換日的時間：記在新的一天
+  if(nvAt()==='home'){nvBusy=true;if(editDay!==dk()){editDay=nvToday=dk();nd=nvAns(editDay);}} // 開著過了換日的時間：記在新的一天
   const x=nd[k];
   if(k==='none'){const on=nd.did===true&&!NF_K.some(q=>nd[q]);NF_K.forEach(q=>nd[q]=false);nd.did=!on;}
   else if(Array.isArray(x))nd[k]=x.includes(v)?x.filter(y=>y!==v):[...x,v];
@@ -3645,7 +3706,7 @@ function nvSpend(v,tap){
 const nvDone=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.target.blur();}};
 function nvShift(n){const d=nvAdd(editDay,n);if(d>dk())return;nvFlush();editDay=d;renderDaily();}
 function saveDaily(){ // 今天的已經存好，按鈕只是回首頁
-  const day=editDay;if(day===dk()||((db().daily[day]||{}).savedAt&&!nvDrafts()[day])){go('home');return;}
+  const day=editDay;if(day===dk()||((db().daily[day]||{}).savedAt&&!nvDrafts()[day]&&!nvDirty(nd))){go('home');return;}
   if(!nvAny(nd)){showToast('先點一個答案，就可以存檔');return;}
   if(nvWrite(day,nd).retro)showToast(`${nvMD(day)} 補上了`);
   go('home');
@@ -3664,7 +3725,7 @@ function go(tab){
     if(nvJump){const e=document.getElementById(nvJump);nvJump='';if(e)window.scrollTo(0,Math.max(0,e.getBoundingClientRect().top+scrollY-document.querySelector('#view-daily .nv-hero').offsetHeight-16));}
   };
   const first=!nvOpened;nvOpened=true;
-  if(from!==tab&&!first&&document.startViewTransition&&!nvStill()&&!document.hidden){document.documentElement.style.setProperty('--vt-sky',getComputedStyle(document.body).getPropertyValue('--n-sky'));document.startViewTransition(run);}else run();
+  if(from!==tab&&!first&&document.startViewTransition&&!nvStill()&&!document.hidden){document.documentElement.style.setProperty('--vt-sky',getComputedStyle(document.body).getPropertyValue('--n-sky'));const t=document.startViewTransition(run);t.ready.catch(()=>{});t.finished.catch(()=>{});}else run(); // 動畫還沒完又換頁，前一個會中斷，不是錯誤
 }
 let nvW=innerWidth;
 window.addEventListener('resize',()=>{ // 只有寬度變了才重畫（iPhone 捲動時網址列收合也會觸發 resize）
@@ -3688,7 +3749,20 @@ function nvNewDay(back){
   const was=nvToday,past=t==='daily'&&editDay!==was;nvFlush();nvToday=dk();if(past&&!back)return; // 正在改以前的日子：留在那天
   editDay=nvToday;go(back||t==='home'?'home':t);
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)nvLeave();else{nvUsed=false;nvCheck();nvNewDay(true);}}); // 離開前先存好；回來時如果過了換日就回首頁
+// 別的分頁（或開著的正式版）存過：這裡換成新的。正在打字、開著視窗先不動，打完再換；存的時候本來就只存自己動過的
+let nvOld=false,nvHid='';
+const nvRaw=()=>localStorage.getItem(SK)+localStorage.getItem(TLS.P+SK);
+function nvRenew(){
+  const a=document.activeElement,t=nvAt();
+  if(!nvOld||document.hidden||document.querySelector('dialog[open]')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest('.view')))return;
+  nvOld=false;Trial.bring();
+  if(t==='daily'&&editDay!==dk()&&nvDirty(nd))nvSetDraft(editDay,nd); // 以前的日子要按「存檔」才算，先留著
+  const box=()=>t==='settle'?[...document.querySelectorAll('#nsBody input[type=text]')]:[],own=box().map(e=>e.value===e.defaultValue?null:e.value); // 「每年」的預算和名字要按存才算，還沒存的也留著
+  go(t);box().forEach((e,i)=>{if(own[i]!=null){e.value=own[i];e.dispatchEvent(new Event('input'));}});
+}
+window.addEventListener('storage',e=>{if(e.key===SK||e.key===TLS.P+SK){nvOld=true;nvRenew();}});
+document.addEventListener('focusout',()=>{if(nvOld)setTimeout(nvRenew,600);}); // 等一下再換，才不會讓正要按的按鈕不見
+document.addEventListener('visibilitychange',()=>{if(document.hidden){nvLeave();nvHid=nvRaw();}else{nvUsed=false;nvCheck();nvNewDay(true);if(nvRaw()!==nvHid)nvOld=true;nvRenew();}}); // 離開前先存好；回來時如果過了換日就回首頁
 window.addEventListener('focus',()=>nvNewDay());window.addEventListener('pageshow',()=>nvNewDay());setInterval(()=>nvNewDay(),6e4);
 window.addEventListener('pagehide',nvLeave);
 
@@ -3752,6 +3826,7 @@ const Trial={
     try{localStorage.setItem('trial:'+SK,JSON.stringify(_mergeData(JSON.parse(mine),JSON.parse(real))));}catch{localStorage.removeItem('trial:'+SK);}
     localStorage.setItem('trial:mark',this.mark());this.settle();
   },
+  bring(){if(this.scene()==='mine'&&this.mine()&&localStorage.getItem('trial:mark')!==this.mark())this.merge();},
   settle(){ // 先把該解鎖的成就算好，之後存檔才不會一次跳一堆通知
     _saveGoalWk();const st=window.setTimeout,had=JSON.stringify([db().achievements||{},db().milestones||{}]);window.setTimeout=()=>0;try{nvFast(()=>{checkAndUnlockAchievements();checkAndUnlockMilestones();});}finally{window.setTimeout=st;}
     const d=db(),[A,M]=JSON.parse(had),days=Object.keys(d.daily).sort(),on=(box,old,x,at)=>x.tiers.forEach(t=>{const a=(box||{})[x.key];if(a&&a.unlockedTiers.includes(t.id)&&!((old[x.key]||{}).unlockedTiers||[]).includes(t.id)&&at(t))a.unlockedDates[t.id]=at(t);}); // 剛剛才補算出來的，日期記成真的做到的那天
@@ -3775,7 +3850,7 @@ ${this.mine()?'':'<p style="margin-top:12px">想看自己的紀錄：在這個�
   if(!s||(Trial.mine()&&localStorage.getItem('trial:auto'))){
     Trial.load(Trial.mine()?'mine':'day');
     if(Trial.mine())localStorage.removeItem('trial:auto');else localStorage.setItem('trial:auto','1');
-  }else if(s==='mine'&&Trial.mine()&&localStorage.getItem('trial:mark')!==Trial.mark())Trial.merge();
+  }else if(s==='mine'&&Trial.mine()&&localStorage.getItem('trial:mark')!==Trial.mark())Trial.bring();
   else if(old){if(s==='mine')Trial.settle();else Trial.load(s);}   // 範例換成新的；自己的紀錄保留，只先算好成就
   else if(localStorage.getItem('trial:rule')!=='5')Trial.settle(); // 5 條規則改了（12/24）：成就安靜地補算，記的東西都不動。VER 加一會把範例情境整個重來，不能用
   localStorage.setItem('trial:ver',VER);localStorage.setItem('trial:rule','5');
