@@ -1293,6 +1293,12 @@ function weekDays(wkey,n=7){ // 每一項有幾天的資料；n＝只看那週�
 // 這一項夠不夠看：花費和工作有記就看得出來；其他要三天。還沒過完的這週，有記就算
 function weekHas(wkey){const n=weekDays(wkey),now=wkey===wk(),o={};for(const k in n)o[k]=n[k]>=(now||k==='finance'||k==='work'?1:3);return o;}
 const weekFew=wkey=>Object.values(weekHas(wkey)).filter(Boolean).length<3; // 記到三項才看得出整週好不好
+// 那個月（或那一年）的花費記得夠不夠，算不算得出還剩多少：漏記 3 天以上、又超過一成就不算。沒記不等於沒花；今天還沒記的不算漏（2026-12-25）
+function spendSure(p,data=dbRO()){
+  const y=+p.slice(0,4),m=+p.slice(5),t=dk(),end=dk(m?new Date(y,m,0,12):new Date(y,11,31,12)),d=new Date(y,m?m-1:0,1,12);let n=0,miss=0;
+  for(let k=dk(d);k<=end&&k<=t;d.setDate(d.getDate()+1),k=dk(d)){const l=data.daily[k],has=!!l&&_HAS.finance(l);if(!has&&k===t)break;n++;if(!has)miss++;}
+  return miss<3||miss<=n/10;
+}
 
 
 function streak(){
@@ -1738,7 +1744,8 @@ function generateMonthReportText(mkey){
     lines.push('');
     const diff2=Math.abs(totalSpend-mBudget);
     lines.push(en?`💰 Monthly spend: NT$${totalSpend.toLocaleString()} / ${mBudget.toLocaleString()} (${pct(totalSpend,mBudget)})`:`💰 月支出：NT$${totalSpend.toLocaleString()} / ${mBudget.toLocaleString()}（${pct(totalSpend,mBudget)}）`);
-    lines.push(en?`   ${totalSpend>mBudget?'Over budget':'Saved'} NT$${diff2.toLocaleString()}`:`　　${totalSpend>mBudget?'超支':'節餘'} NT$${diff2.toLocaleString()}`);
+    if(totalSpend<=mBudget&&!spendSure(mkey,data))lines.push(en?'   Logged days only':'　　只算有記的日子，剩多少算不準');
+    else lines.push(en?`   ${totalSpend>mBudget?'Over budget':'Saved'} NT$${diff2.toLocaleString()}`:`　　${totalSpend>mBudget?'超支':'節餘'} NT$${diff2.toLocaleString()}`);
     if(topCats.length)lines.push('   '+topCats.map(([c,a])=>`${catName2(c)} $${Math.round(a).toLocaleString()}`).join(' · '));
   }
   if(moodLogs.length||socialDays>0||topTags.length){
@@ -2837,7 +2844,7 @@ function nvProg(p,g,key=nvPKey(p)){
   const money=k==='spend'||u==='元',N=x=>money?nvNT(x):`${f(x)}\u00a0${u}`,out=(v,t,o)=>({auto:!!k,k,v,t,pct:Math.max(0,Math.min(100,v/t*100)),...o});
   const y=p==='w'?getYk(key):key.slice(0,4),t=g.target??(k==='spend'?p==='w'?weekBudget(y,data):monthBudget(y,data)*(p==='m'?1:12):null);if(!(t>0))return null;
   if(nvIsAvg(k)){const L=days.map(d=>D[d][k]).filter(Boolean),v=L.length?nv1(L.reduce((a,b)=>a+b,0)/L.length):0;return out(v,t,{num:v?`平均 ${v.toFixed(1)}\u00a0分`:'還沒記',full:over&&v>=t,say:!v?'':v>=t?`有到 ${f(t)}\u00a0分`:`離 ${f(t)}\u00a0分還差 ${nvFmt(t-v)}`});}
-  if(k==='spend'||(!k&&NV_CAP.test(g.title))){const v=k?days.reduce((s,d)=>s+(D[d].spendAmount||0),0):+g.now||0;return out(v,t,{cap:true,num:N(v),full:over&&v<=t,say:v>t?`超出 ${N(v-t)}`:`${k?'還能花':'還剩'} ${N(t-v)}`});}
+  if(k==='spend'||(!k&&NV_CAP.test(g.title))){const v=k?days.reduce((s,d)=>s+(D[d].spendAmount||0),0):+g.now||0;return out(v,t,{cap:true,num:N(v),full:over&&v<=t,say:v>t?`超出 ${N(v-t)}`:k&&p!=='w'&&!spendSure(key,data)?'只算有記的日子':`${k?'還能花':'還剩'} ${N(t-v)}`});}
   const has=d=>{const l=D[d];return k==='fried'?l.fried===false:k==='gratitude'?(l.gratitude||[]).some(Boolean):k==='spendAmount'?typeof l.spendAmount==='number':k==='day'||l[k]===true;};
   const note=k==='learning_note'||k==='mental_note',W=data.weekly||{};
   const v=!k?+g.now||0:note?Object.keys(W).filter(w=>W[w][k]&&(p==='w'?w:p==='m'?getMk(w):getYk(w))===key).length:days.filter(has).length,lack=t-v,full=lack<=0;
@@ -3176,7 +3183,7 @@ function renderReview(ms=0){
   const avg=f=>{const l=logs.filter(x=>x[f]);return l.length?(l.reduce((t,x)=>t+x[f],0)/l.length).toFixed(1):null;};
   const spend=logs.reduce((t,l)=>t+(l.spendAmount||0),0),bud=monthBudget(rvP.slice(0,4),data)*(mo?1:12),left=bud-spend,cats=nvCatSum(logs).slice(0,3);
   const habits=`<h3>習慣</h3><ul class="nv-dims" style="--dw:7.6em;--vw:3.2em">${NV_HAB.map(([t,f,a])=>{const c=logs.filter(f).length,m=logs.filter(a).length;return nvBar(t,m?c/m*100:0,!m?'沒記':mo?`${c}<small>／${m}</small>`:`${Math.round(c/m*100)}%`);}).join('')}</ul>${logs.some(l=>!nvDidQ(l))?`<p class="nv-tm">只看有答的日子${mo?'，「／」後面是答了幾天':''}。</p>`:''}`;
-  const mood=avg('mood'),work=avg('workScore'),money=spend?`<h3>花費</h3><span class="nv-bar solo"><b style="width:${Math.min(100,spend/bud*100)}%"></b></span><p class="nv-p">花了 ${nvNT(spend)}，${left<0?`超出預算 ${nvNT(-left)}`:`${rvP===cur?'還能花':'預算剩'} ${nvNT(left)}`}。${cats.length?`最多的是${cats.map(([c,v])=>`${c} ${nvNT(v)}`).join('、')}。`:''}</p>`:'';
+  const mood=avg('mood'),work=avg('workScore'),sure=left<0||spendSure(rvP,data),money=spend?`<h3>花費</h3>${sure?`<span class="nv-bar solo"><b style="width:${Math.min(100,spend/bud*100)}%"></b></span>`:''}<p class="nv-p">花了 ${nvNT(spend)}，${left<0?`超出預算 ${nvNT(-left)}`:sure?`${rvP===cur?'還能花':'預算剩'} ${nvNT(left)}`:'只算有記的日子，剩多少算不準'}。${cats.length?`最多的是${cats.map(([c,v])=>`${c} ${nvNT(v)}`).join('、')}。`:''}</p>`:'';
   if(mo){
     const s=nvMonth(rvP),p=nvMonth(prevMk(rvP)),tags={},M=data.monthly[rvP]||{},wsc=s._few?[]:s._ws.filter(w=>!weekFew(w)).map(w=>({w,t:calcWeek(w).total})).sort((a,b)=>b.t-a.t),F=p&&n>3&&all.filter(d=>d.startsWith(prevMk(rvP))).length>3&&nvFair(s._ws,p._ws),on=F?nvOn(F.now,F.then).length:0,d=F?nv1(F.now.total-F.then.total):0,far=wsc.length>1&&wsc[0].t>wsc[wsc.length-1].t&&wsc[0].t>=s.total&&wsc[wsc.length-1].t<=s.total,pn=`${+prevMk(rvP).slice(5)} 月`;
     logs.forEach(l=>(l.moodTags||[]).forEach(t=>tags[t]=(tags[t]||0)+1));
@@ -3249,9 +3256,9 @@ function hwTap(e){
 
 // ── 花費、成就 ──
 function renderSpend(){
-  const data=db(),m=mk(),all=Object.keys(data.daily).filter(d=>d<=dk()).sort().reverse().map(d=>({d,...data.daily[d]})),pay=all.filter(l=>l.spendAmount>0||(l.overBudget&&l.spendCategory&&l.spendAmount===undefined)),mon=all.filter(l=>l.d.startsWith(m)).reduce((t,l)=>t+(l.spendAmount||0),0),bud=nvBud(),cats=nvCatSum(all),max=cats.length?cats[0][1]:1,sum=cats.reduce((t,c)=>t+c[1],0);
+  const data=db(),m=mk(),all=Object.keys(data.daily).filter(d=>d<=dk()).sort().reverse().map(d=>({d,...data.daily[d]})),pay=all.filter(l=>l.spendAmount>0||(l.overBudget&&l.spendCategory&&l.spendAmount===undefined)),mon=all.filter(l=>l.d.startsWith(m)).reduce((t,l)=>t+(l.spendAmount||0),0),bud=nvBud(),cats=nvCatSum(all),max=cats.length?cats[0][1]:1,sum=cats.reduce((t,c)=>t+c[1],0),sure=mon>bud||spendSure(m,data);
   nvText('hsSum',`這個月 ${nvNT(mon)}`);
-  nvHtml('hsBody',pay.length?`<div><span class="nv-bar solo"><b style="width:${Math.min(100,mon/bud*100)}%"></b></span><p class="nv-hint">這個月預算 ${nvNT(bud)}，${mon>bud?`超出 ${nvNT(mon-bud)}`:`還能花 ${nvNT(bud-mon)}`}</p></div>
+  nvHtml('hsBody',pay.length?`<div>${sure?`<span class="nv-bar solo"><b style="width:${Math.min(100,mon/bud*100)}%"></b></span>`:''}<p class="nv-hint">這個月預算 ${nvNT(bud)}，${mon>bud?`超出 ${nvNT(mon-bud)}`:sure?`還能花 ${nvNT(bud-mon)}`:'不是每天都有記，剩多少算不準'}</p></div>
 <div><h3>一路以來花在哪</h3><ul class="nv-dims" style="--dw:3.2em;--vw:6.6em">${cats.map(([c,v])=>nvBar(c,v/max*100,`${nvNT(v).slice(3)}<small> ${Math.round(v/sum*100)}%</small>`)).join('')}</ul></div>
 <div><h3>最近 ${Math.min(12,pay.length)} 筆</h3><dl class="nv-rules">${pay.slice(0,12).map(l=>`<div><dt>${nvMD(l.d)}<small>${nvCats(l).join('、')||'沒分類'}</small></dt><dd>${l.spendDetail?nvU(l.spendDetail)+'　':''}<b>${l.spendAmount>0?nvNT(l.spendAmount):'超支'}</b></dd></div>`).join('')}</dl></div>`:'<p class="nv-p flat">還沒有花費紀錄。</p>');
 }
@@ -3334,7 +3341,7 @@ function nvLvDiff(c,p){ // 和前一段比：多最多的、少最多的。差�
 }
 function showLvModal(){
   const xp=getTotalXP(),c=getXpInfo(xp),n=XP_LEVELS[c.lvIdx+1],C=nvFast(nvChapters),L=nvXpLog(),ago=nvAdd(dk(),-27),pace=L.filter(x=>x[0]>ago).reduce((t,x)=>t+x[1],0)/4,wks=pace>0?Math.max(1,Math.round(c.xpToNext/pace)):0; // 最近四週平均一週拿多少
-  const row=k=>{const q=C[k],D=nvLvDiff(q,C[k-1])||{},d=D.up||D.dn,now=k===c.lvIdx;return`<li class="${now?'now':'ok'}"${now?' aria-current="step"':''}><button type="button" onclick="nvLvOpen(${k})"${q.n?'':' disabled'}><span>${q.lv} ${q.name}</span><small>${q.n?`${nvNb(nvSpan(q.from,q.to))}，記 ${q.n} 天${d?`，${NF_NM[d[1]][0]}${d[0]>0?'變多':'變少'}`:''}`:now?'剛升上來，新的一段從明天開始':'和下一級同一天升的'}</small></button></li>`;};
+  const row=k=>{const q=C[k],D=nvLvDiff(q,C[k-1])||{},d=D.up||D.dn,now=k===c.lvIdx;return`<li class="${now?'now':'ok'}"${now?' aria-current="step"':''}><button type="button" onclick="nvLvOpen(${k})"${q.n?'':' disabled'}><span>${q.lv} ${q.name}</span><small>${q.n?`${nvNb(nvSpan(q.from,q.to))}，記 ${q.n} 天${d?`，${NF_NM[d[1]][0]}${d[0]>0?'變多':'變少'}`:''}`:now?(q.from>dk()?'剛升上來，新的一段從明天開始':`${nvMD(q.from)} 開始，還沒有紀錄`):'和下一級同一天升的'}</small></button></li>`;};
   nvSheet(`${c.lv} ${c.title}`,`<p>累積 ${xp.toLocaleString()} XP，再 ${c.xpToNext.toLocaleString()} XP 升到 ${n[1]} ${n[2]}${wks&&wks<100?`。照最近的速度，大約還要 ${wks} 週`:''}。</p><p>每一級是你走過的一段日子，點開看那時候過得怎樣。</p>
 <ol class="nv-lvs" style="--up:${(1-c.pct/100).toFixed(3)}"><li class="next"><button type="button" disabled><span>${n[1]} ${n[2]}</span><small>${n[0].toLocaleString()} XP</small></button></li>${C.map((_,k)=>k).reverse().map(row).join('')}</ol><p class="nv-tm">每天第一次存檔 +10 XP，挑戰過關、達成目標也會加。只會往上，不會扣。</p>`);
 }
@@ -3344,7 +3351,7 @@ function nvLvOpen(i){ // 一級的回顧：平均每 7 天做到幾天，直線
   if(i<C.length-1||nvLvNew())TLS.setItem(NV_LV,Math.max(+TLS.getItem(NV_LV)||0,C.length-1));
   const x=q=>`${NF_NM[q[1]][0]}的日子`,m=q=>Math.abs(q[0]).toFixed(1),say=!p?'最開始的那段日子。':c.n<7?'記滿 7 天就能和前一段比。':p.n<7?`前一段只記了 ${p.n} 天，太短先不比。`:!d?'運動、睡眠這些，兩段都答滿 7 天才能比。'
     :d.up?`和前一段比，${x(d.up)}多最多，平均每 7 天多 ${m(d.up)} 天${d.dn?`；${x(d.dn)}少了 ${m(d.dn)} 天`:'。沒有一項明顯變少'}。`:d.dn?`和前一段比，${x(d.dn)}少最多，平均每 7 天少 ${m(d.dn)} 天。`:'和前一段差不多，很穩定。';
-  nvSheet(`${c.lv} ${c.name}`,`<p>${nvNb(nvSpan(c.from,c.to))}，記了 ${c.n} 天。${say}</p><h3>平均每 7 天</h3><ul class="nv-dims" style="--dw:4.4em;--vw:3.6em">${c.x.mn?nvBar('心情',c.x.mood/5*100,c.x.mood.toFixed(1),v('mood')):''}${NF_K.map(k=>nvBar(NF_NM[k][0],nvPer7(c,k)/7*100,c.x['_'+k]?`${nvPer7(c,k).toFixed(1)} 天`:'沒記',v(k))).join('')}</ul>${d?'<p class="nv-tm">直線是前一級的時候。</p>':''}${T||G||K?`<p class="nv-tm">這段時間${[K&&`挑戰過了 ${K} 關`,T&&`做完 ${T} 件任務`,G&&`達成 ${G} 個目標`].filter(Boolean).join('、')}。</p>`:''}<button type="button" class="nv-tx" onclick="showLvModal()">看每一級</button>`);
+  nvSheet(`${c.lv} ${c.name}`,`<p>${nvNb(nvSpan(c.from,c.to))}，記了 ${c.n} 天。${say}</p><h3>平均每 7 天</h3><ul class="nv-dims" style="--dw:4.4em;--vw:3.6em">${c.x.mn?nvBar('心情',c.x.mood/5*100,`${c.x.mood.toFixed(1)} 分`,v('mood')):''}${NF_K.map(k=>nvBar(NF_NM[k][0],nvPer7(c,k)/7*100,c.x['_'+k]?`${nvPer7(c,k).toFixed(1)} 天`:'沒記',v(k))).join('')}</ul>${d?'<p class="nv-tm">直線是前一級的時候。</p>':''}${T||G||K?`<p class="nv-tm">這段時間${[K&&`挑戰過了 ${K} 關`,T&&`做完 ${T} 件任務`,G&&`達成 ${G} 個目標`].filter(Boolean).join('、')}。</p>`:''}<button type="button" class="nv-tx" onclick="showLvModal()">看每一級</button>`);
   if(nvAt()==='home'){nvTold='';renderHome();}
 }
 const nvLvNew=()=>{const i=getXpInfo(getTotalXP()).lvIdx,s=TLS.getItem(NV_LV);if(s===null||+s>i){TLS.setItem(NV_LV,i);return false;}return i>+s;}; // 剛升級、還沒看上一級的回顧

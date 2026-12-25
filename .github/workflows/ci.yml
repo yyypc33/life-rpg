@@ -36,7 +36,7 @@ jobs:
         run: |
           if ! diff -q life_tracker.html index.html > /dev/null 2>&1; then
             echo "❌ index.html is out of sync with life_tracker.html"
-            echo "Run: cp life_tracker.html index.html"
+            echo "Run: cp index.html life_tracker.html"
             exit 1
           fi
           echo "✓ index.html is in sync"
