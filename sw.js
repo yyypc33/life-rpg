@@ -1,4 +1,4 @@
-const CACHE = 'life-rpg-v29';
+const CACHE = 'life-rpg-v30';
 const PRECACHE = [
   './',
   './index.html',
