@@ -1903,7 +1903,7 @@ function exportDailyCSV(){
   if(!days.length){showToast('⚠️ 尚無每日紀錄');return;}
   const WD=['日','一','二','三','四','五','六'];
   const yn=v=>v===true?'是':v===false?'否':'';
-  const headers=['日期','週次','星期','運動','睡眠','忌口垃圾食物','心情(1-5)','心情關鍵詞','感恩1','感恩2','感恩3','今日心得','今日花費(NT$)','花費內容','消費類別','工作完成','工作狀態','明日優先','補救紀錄','手機≤7小時','工作自評(1-5)','社交','跟誰','社交心得','想不想一直這樣過(1-5)','當天的感覺'];
+  const headers=['日期','週次','星期','運動','睡眠','忌口垃圾食物','心情(1-5)','心情關鍵詞','感恩1','感恩2','感恩3','今日心得','今日花費(NT$)','花費內容','消費類別','工作完成','工作狀態','明日優先','補救紀錄','手機≤7小時','工作自評(1-5)','社交','跟誰','社交心得','想不想一直這樣過(1-5)','當天的感覺','有想做的事嗎','沒做的原因'];
   const rows=days.map(day=>{
     const l=data.daily[day];
     const d=new Date(day+'T12:00:00');
@@ -1918,7 +1918,7 @@ function exportDailyCSV(){
       l.spendAmount!==undefined?l.spendAmount:(l.overBudget===true?'超支':l.overBudget===false?'0':''),csvEsc(l.spendDetail),csvEsc(Array.isArray(l.spendCategory)?l.spendCategory.join('、'):l.spendCategory),
       csvEsc(l.workDone),l.workState||'',csvEsc(l.workTomorrow),
       l.retroactive?'是':'否',
-      yn(l.phoneOK),l.workScore||'',yn(l.socialToday),csvEsc(l.socialWith),csvEsc(l.socialNote),l.again||'',csvEsc((l.feel||[]).join('、'))
+      yn(l.phoneOK),l.workScore||'',yn(l.socialToday),csvEsc(l.socialWith),csvEsc(l.socialNote),l.again||'',csvEsc((l.feel||[]).join('、')),typeof nvWantSay==='function'?csvEsc(nvWantSay({want:l.want})):l.want||'',typeof nvWantSay==='function'?csvEsc(nvWantSay({wantWhy:l.wantWhy})):l.wantWhy||''
     ].join(',');
   });
   const blob=new Blob(['﻿'+[headers.join(','),...rows].join('\n')],{type:'text/csv;charset=utf-8'});
@@ -4240,7 +4240,7 @@ function nvBackDrafts(){ // 上次打到一半就被關掉的：當天打的字�
 // ════════════════════════════════
 // 只有試版（trial.html）才有的：換情境、範例資料、帶入正式版的新紀錄
 // ════════════════════════════════
-const NV_WANT_ON=true; // 「今天有想做的事嗎？」先只在試版問
+const NV_WANT_ON=true; // 首頁和每日問不問「今天有想做的事嗎？」
 const NV_TITLE='Life RPG 試版',NV_TOP='--n-fill',NV_BACK='試版裡還原，不會動到正式版'; // 分頁標題、手機狀態列的顏色、還原備份的說明
 const nvBring=()=>Trial.bring(),nvSets=row=>row('雲端同步','試版不連雲端')+row('週日提醒結算','試版不能開')+row('English','試版只有中文');
 function renderSyncStatus(){} // 試版不連雲端
